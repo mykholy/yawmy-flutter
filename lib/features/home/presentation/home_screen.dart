@@ -149,16 +149,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: YawmyTheme.lime,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Icon(
-                            Icons.check_rounded,
-                            color: YawmyTheme.forest,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/branding/yawmy-mark.png',
+                            width: 46,
+                            height: 46,
                           ),
                         ),
                         const SizedBox(width: 12),
