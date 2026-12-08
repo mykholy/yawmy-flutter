@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../../../../l10n/yawmy_strings.dart';
 import '../../../tasks/domain/task.dart';
 import '../../../tasks/domain/recurrence.dart';
@@ -11,12 +12,13 @@ String categoryLabel(BuildContext context, String category) => switch (category)
 };
 
 class TaskDraft {
-  const TaskDraft(this.title, this.priority, this.category, this.date, this.repeat);
+  const TaskDraft(this.title, this.priority, this.category, this.date, this.repeat, this.reminderAt);
   final String title;
   final TaskPriority priority;
   final String category;
   final DateTime date;
   final RepeatFrequency? repeat;
+  final DateTime? reminderAt;
 }
 
 class TaskEditor extends StatefulWidget {
@@ -35,6 +37,14 @@ class _TaskEditorState extends State<TaskEditor> {
   late String _category;
   late DateTime _date;
   RepeatFrequency? _repeat;
+  TimeOfDay? _reminderTime;
+
+  bool get _supportsReminder => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
+  DateTime? get _reminderAt {
+    final time = _reminderTime;
+    return time == null ? null : DateTime(_date.year, _date.month, _date.day, time.hour, time.minute);
+  }
 
   @override
   void initState() {
@@ -44,6 +54,8 @@ class _TaskEditorState extends State<TaskEditor> {
     _category = widget.task?.category ?? 'personal';
     _date = widget.task?.dueDate ?? widget.date;
     _repeat = widget.task?.repeat;
+    final reminder = widget.task?.reminderAt;
+    _reminderTime = reminder == null ? null : TimeOfDay.fromDateTime(reminder.toLocal());
   }
 
   @override
@@ -101,10 +113,29 @@ class _TaskEditorState extends State<TaskEditor> {
               onChanged: (value) => setState(() => _repeat = value == null || value == 'none'
                 ? null : RepeatFrequency.values.byName(value)),
             ),
+            const SizedBox(height: 12),
+            if (_supportsReminder) ...[
+              OutlinedButton.icon(onPressed: () async {
+                final time = await showTimePicker(context: context,
+                  initialTime: _reminderTime ?? TimeOfDay.now());
+                if (mounted && time != null) setState(() => _reminderTime = time);
+              }, icon: const Icon(Icons.notifications_outlined),
+                label: Text(_reminderTime?.format(context) ?? context.yawmy.setReminder)),
+              if (_reminderTime != null)
+                TextButton(onPressed: () => setState(() => _reminderTime = null),
+                  child: Text(context.yawmy.removeReminder)),
+              Text(context.yawmy.reminderHint, style: Theme.of(context).textTheme.bodySmall),
+            ] else Text(context.yawmy.reminderUnsupported, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
             FilledButton(onPressed: () {
               if (_form.currentState?.validate() ?? false) {
-                Navigator.pop(context, TaskDraft(_title.text.trim(), _priority, _category, _date, _repeat));
+                final at = _reminderAt;
+                if (_supportsReminder && at != null && !at.isAfter(DateTime.now())) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.yawmy.reminderFuture)));
+                  return;
+                }
+                Navigator.pop(context, TaskDraft(_title.text.trim(), _priority, _category, _date, _repeat,
+                  _supportsReminder ? at : widget.task?.reminderAt));
               }
             }, child: Text(context.yawmy.saveTask)),
           ],

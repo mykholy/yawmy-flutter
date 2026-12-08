@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../data/native_reminder_scheduler.dart';
+import '../domain/reminder_scheduler.dart';
+import '../domain/reminder_reconciliation.dart';
 import 'package:flutter/foundation.dart';
 import '../data/database_connection.dart';
 import '../data/task_database.dart';
@@ -19,6 +23,9 @@ final taskRepositoryProvider = Provider<TaskRepository>(
     return SqliteTaskRepository(database, legacy);
   },
 );
+final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) =>
+  NativeReminderScheduler(FlutterLocalNotificationsPlugin(), ReminderIds(SharedPreferencesAsync())));
+final reminderWarningProvider = StateProvider<bool>((ref) => false);
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final tasksProvider = AsyncNotifierProvider<TaskController, List<Task>>(
   TaskController.new,
@@ -31,7 +38,7 @@ class TaskController extends AsyncNotifier<List<Task>> {
   Future<List<Task>> build() => ref.watch(taskRepositoryProvider).load();
 
   Future<void> add(String title, {TaskPriority priority = TaskPriority.normal,
-      String category = 'personal', DateTime? dueDate, RepeatFrequency? repeat}) async {
+      String category = 'personal', DateTime? dueDate, RepeatFrequency? repeat, DateTime? reminderAt}) async {
     final now = ref.read(clockProvider)();
     await _change((tasks) {
       var id = now.microsecondsSinceEpoch.toString();
@@ -39,7 +46,7 @@ class TaskController extends AsyncNotifier<List<Task>> {
         id = '${id}_';
       }
       return [...tasks, Task(id: id, title: title, createdAt: now,
-          priority: priority, category: category, dueDate: dueDate ?? now, repeat: repeat)];
+          priority: priority, category: category, dueDate: dueDate ?? now, repeat: repeat, reminderAt: reminderAt)];
     });
   }
 
@@ -63,9 +70,21 @@ class TaskController extends AsyncNotifier<List<Task>> {
     }
     _writing = true;
     try {
-      final next = List<Task>.unmodifiable(transform(state.requireValue));
+      final previous = state.requireValue;
+      final next = List<Task>.unmodifiable(transform(previous));
       await ref.read(taskRepositoryProvider).save(next);
       state = AsyncData(next);
+      var remindersOk = true;
+      if (previous.any((task) => task.reminderAt != null) ||
+          next.any((task) => task.reminderAt != null)) {
+        try {
+          remindersOk = await ReminderReconciliation(ref.read(reminderSchedulerProvider),
+            ref.read(clockProvider)).apply(previous, next);
+        } catch (_) {
+          remindersOk = false;
+        }
+      }
+      ref.read(reminderWarningProvider.notifier).state = !remindersOk;
     } finally {
       _writing = false;
     }
