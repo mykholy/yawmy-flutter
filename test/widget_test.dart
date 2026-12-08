@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yawmy/features/focus/data/active_focus_store.dart';
+import 'focus/active_focus_test.dart' show MemoryActiveFocusStore;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yawmy/app/yawmy_app.dart';
 import 'package:yawmy/features/tasks/presentation/task_controller.dart';
@@ -15,7 +17,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(ProviderScope(overrides: [
       preferencesRepositoryProvider.overrideWithValue(MemoryPreferences()),
-      taskRepositoryProvider.overrideWithValue(MemoryRepository()),
+      activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
+        taskRepositoryProvider.overrideWithValue(MemoryRepository()),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
     ], child: const YawmyApp()));
     await tester.pumpAndSettle();

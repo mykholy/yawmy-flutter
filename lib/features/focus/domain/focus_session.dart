@@ -7,6 +7,23 @@ class FocusSession {
     return FocusSession._(duration, duration, null);
   }
 
+  factory FocusSession.fromJson(Map<String, Object?> json) {
+    final duration = Duration(milliseconds: json['durationMs'] as int);
+    final remaining = Duration(milliseconds: json['remainingMs'] as int);
+    if (duration <= Duration.zero || remaining < Duration.zero || remaining > duration) {
+      throw const FormatException('Invalid focus timer snapshot');
+    }
+    final deadline = json['deadline'] as String?;
+    return FocusSession._(duration, remaining,
+      deadline == null ? null : DateTime.parse(deadline));
+  }
+
+  Map<String, Object?> toJson() => {
+    'durationMs': duration.inMilliseconds,
+    'remainingMs': remainingWhenPaused.inMilliseconds,
+    'deadline': deadline?.toUtc().toIso8601String(),
+  };
+
   final Duration duration;
   final Duration remainingWhenPaused;
   final DateTime? deadline;
