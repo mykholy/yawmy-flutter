@@ -1,3 +1,3 @@
-# Formatting maintenance
+# Formatting
 
-The branch-only maintenance workflow runs Dart's official formatter on tracked Dart files, checks the formatted sources, and pushes the style-only commit back to the same maintenance branch. It never writes to main. Remove this temporary workflow before merging and enable a read-only formatter gate in standard CI. Verify the final exact commit before merge.
+Tracked Dart source and tests must pass the official Dart formatter under the pinned Flutter SDK. Standard CI checks formatting without writes to the repository. Generated localization files are excluded by the tracked-file selection. The temporary branch-only maintenance workflow was removed before review.
