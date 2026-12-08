@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/local_task_repository.dart';
 import '../domain/task.dart';
+import '../domain/recurrence.dart';
+import '../domain/recurring_completion.dart';
 import '../domain/task_repository.dart';
 
 final taskRepositoryProvider = Provider<TaskRepository>(
@@ -29,7 +31,7 @@ class TaskController extends AsyncNotifier<List<Task>> {
   Future<List<Task>> build() => ref.watch(taskRepositoryProvider).load();
 
   Future<void> add(String title, {TaskPriority priority = TaskPriority.normal,
-      String category = 'personal', DateTime? dueDate}) async {
+      String category = 'personal', DateTime? dueDate, RepeatFrequency? repeat}) async {
     final now = ref.read(clockProvider)();
     await _change((tasks) {
       var id = now.microsecondsSinceEpoch.toString();
@@ -37,14 +39,12 @@ class TaskController extends AsyncNotifier<List<Task>> {
         id = '${id}_';
       }
       return [...tasks, Task(id: id, title: title, createdAt: now,
-          priority: priority, category: category, dueDate: dueDate ?? now)];
+          priority: priority, category: category, dueDate: dueDate ?? now, repeat: repeat)];
     });
   }
 
-  Future<void> toggle(String id) => _change((tasks) => [
-    for (final task in tasks)
-      if (task.id == id) task.toggle(ref.read(clockProvider)()) else task,
-  ]);
+  Future<void> toggle(String id) => _change((tasks) =>
+    toggleWithRecurrence(tasks, id, ref.read(clockProvider)()));
 
   Future<void> delete(String id) =>
       _change((tasks) => tasks.where((task) => task.id != id).toList());

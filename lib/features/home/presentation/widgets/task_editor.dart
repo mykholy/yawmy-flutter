@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../tasks/domain/task.dart';
+import '../../../tasks/domain/recurrence.dart';
 
 String categoryLabel(String category) => switch (category) {
   'work' => 'الشغل',
@@ -9,11 +10,12 @@ String categoryLabel(String category) => switch (category) {
 };
 
 class TaskDraft {
-  const TaskDraft(this.title, this.priority, this.category, this.date);
+  const TaskDraft(this.title, this.priority, this.category, this.date, this.repeat);
   final String title;
   final TaskPriority priority;
   final String category;
   final DateTime date;
+  final RepeatFrequency? repeat;
 }
 
 class TaskEditor extends StatefulWidget {
@@ -31,6 +33,7 @@ class _TaskEditorState extends State<TaskEditor> {
   late TaskPriority _priority;
   late String _category;
   late DateTime _date;
+  RepeatFrequency? _repeat;
 
   @override
   void initState() {
@@ -39,6 +42,7 @@ class _TaskEditorState extends State<TaskEditor> {
     _priority = widget.task?.priority ?? TaskPriority.normal;
     _category = widget.task?.category ?? 'personal';
     _date = widget.task?.dueDate ?? widget.date;
+    _repeat = widget.task?.repeat;
   }
 
   @override
@@ -84,10 +88,22 @@ class _TaskEditorState extends State<TaskEditor> {
               if (mounted && date != null) setState(() => _date = date);
             }, icon: const Icon(Icons.calendar_today_outlined),
               label: Text(MaterialLocalizations.of(context).formatMediumDate(_date))),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _repeat?.name ?? 'none',
+              decoration: const InputDecoration(labelText: 'التكرار'),
+              items: const [
+                DropdownMenuItem(value: 'none', child: Text('بدون تكرار')),
+                DropdownMenuItem(value: 'daily', child: Text('كل يوم')),
+                DropdownMenuItem(value: 'weekly', child: Text('كل أسبوع')),
+              ],
+              onChanged: (value) => setState(() => _repeat = value == null || value == 'none'
+                ? null : RepeatFrequency.values.byName(value)),
+            ),
             const SizedBox(height: 16),
             FilledButton(onPressed: () {
               if (_form.currentState?.validate() ?? false) {
-                Navigator.pop(context, TaskDraft(_title.text.trim(), _priority, _category, _date));
+                Navigator.pop(context, TaskDraft(_title.text.trim(), _priority, _category, _date, _repeat));
               }
             }, child: const Text('احفظ المهمة')),
           ],
