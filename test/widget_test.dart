@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yawmy/app/yawmy_app.dart';
 import 'package:yawmy/features/tasks/presentation/task_controller.dart';
+import 'package:yawmy/features/settings/presentation/preferences_controller.dart';
+import 'settings/preferences_test.dart' show MemoryPreferences;
 import 'tasks/task_controller_test.dart' show MemoryRepository;
 
 void main() {
@@ -12,6 +14,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(ProviderScope(overrides: [
+      preferencesRepositoryProvider.overrideWithValue(MemoryPreferences()),
       taskRepositoryProvider.overrideWithValue(MemoryRepository()),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
     ], child: const YawmyApp()));
@@ -30,6 +33,11 @@ void main() {
     await tester.tap(find.text('تركيز'));
     await tester.pumpAndSettle();
     expect(find.text('25:00'), findsOneWidget);
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('داكن'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
