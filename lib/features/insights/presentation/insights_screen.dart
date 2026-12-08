@@ -4,6 +4,8 @@ import '../../../core/theme/yawmy_theme.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/task_controller.dart';
 import '../domain/task_insights.dart';
+import '../../focus/domain/focus_record.dart';
+import '../../focus/presentation/focus_history_controller.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key});
@@ -21,6 +23,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final state = ref.watch(tasksProvider);
+    final focus = ref.watch(focusHistoryProvider);
     return SafeArea(child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
       child: state.when(
@@ -68,6 +71,17 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     ))),
                 ]),
               ]),
+            ),
+            const SizedBox(height: 16),
+            focus.when(
+              loading: () => const LinearProgressIndicator(),
+              error: (_, __) => TextButton(onPressed: () => ref.invalidate(focusHistoryProvider),
+                child: const Text('حاول تحميل جلسات التركيز تاني')),
+              data: (records) => Card(child: ListTile(
+                leading: const Icon(Icons.timer_outlined),
+                title: const Text('تركيز الأسبوع'),
+                subtitle: Text('${weeklyFocusMinutes(records, ref.watch(clockProvider)())} دقيقة'),
+              )),
             ),
             const SizedBox(height: 28),
             Text('كل المهام', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),

@@ -1,19 +1,38 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/focus_record.dart';
+import 'focus_history_controller.dart';
 import '../../../core/theme/yawmy_theme.dart';
 import '../domain/focus_session.dart';
 
-class FocusScreen extends StatefulWidget {
+class FocusScreen extends ConsumerStatefulWidget {
   const FocusScreen({super.key});
 
   @override
-  State<FocusScreen> createState() => _FocusScreenState();
+  ConsumerState<FocusScreen> createState() => _FocusScreenState();
 }
 
-class _FocusScreenState extends State<FocusScreen> {
+class _FocusScreenState extends ConsumerState<FocusScreen> {
   FocusSession _session = FocusSession.idle(const Duration(minutes: 25));
   Timer? _ticker;
   bool _break = false;
+  FocusRecord? _unsaved;
+  bool _saving = false;
+
+  Future<void> _saveCompleted() async {
+    final record = _unsaved;
+    if (record == null || _saving) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(focusHistoryProvider.notifier).record(record);
+      if (mounted) setState(() => _unsaved = null);
+    } catch (_) {
+      // Retain the record for explicit retry rather than silently losing it.
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   void initState() {
@@ -22,7 +41,15 @@ class _FocusScreenState extends State<FocusScreen> {
       if (mounted && _session.deadline != null && !_session.isComplete(DateTime.now())) {
         setState(() {});
       } else if (mounted && _session.deadline != null) {
-        setState(() => _session = _session.pause(DateTime.now()));
+        final end = _session.deadline;
+        setState(() {
+          if (!_break && end != null) {
+            _unsaved = FocusRecord(id: end.toUtc().microsecondsSinceEpoch.toString(),
+              completedAt: end, minutes: _session.duration.inMinutes);
+          }
+          _session = _session.pause(DateTime.now());
+        });
+        unawaited(_saveCompleted());
       }
     });
   }
@@ -65,7 +92,7 @@ class _FocusScreenState extends State<FocusScreen> {
                 ButtonSegment(value: false, label: Text('تركيز')),
                 ButtonSegment(value: true, label: Text('استراحة')),
               ],
-              selected: {_break}, onSelectionChanged: running ? null : (values) => _mode(values.single),
+              selected: {_break}, onSelectionChanged: running || _unsaved != null ? null : (values) => _mode(values.single),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith((states) =>
                   states.contains(WidgetState.selected) ? YawmyTheme.lime : YawmyTheme.forest),
@@ -96,13 +123,15 @@ class _FocusScreenState extends State<FocusScreen> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: YawmyTheme.lime,
                 foregroundColor: YawmyTheme.forest, minimumSize: const Size(0, 54)),
-              onPressed: () => setState(() {
+              onPressed: _unsaved != null ? null : () => setState(() {
                 _session = complete ? _session.reset().start(now) :
                     running ? _session.pause(now) : _session.start(now);
               }),
               child: Text(running ? 'وقف مؤقت' : complete ? 'ابدأ تاني' : 'ابدأ التركيز')),
             const SizedBox(height: 12),
-            TextButton(onPressed: () => setState(() => _session = _session.reset()),
+            if (_unsaved != null) TextButton(onPressed: _saving ? null : _saveCompleted,
+              child: Text(_saving ? 'جاري حفظ الجلسة' : 'حاول حفظ الجلسة تاني', style: const TextStyle(color: Colors.white))),
+            TextButton(onPressed: _unsaved != null ? null : () => setState(() => _session = _session.reset()),
               child: const Text('إعادة ضبط', style: TextStyle(color: Colors.white))),
           ],
         ),
