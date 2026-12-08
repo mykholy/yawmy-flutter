@@ -26,7 +26,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final state = ref.watch(tasksProvider);
     final focus = ref.watch(focusHistoryProvider);
     return SafeArea(child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
+      constraints: const BoxConstraints(maxWidth: 760),
       child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => Center(child: TextButton(
@@ -90,7 +90,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             TextField(onChanged: (value) => setState(() => _query = value),
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.yawmy.searchTasks)),
             const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 4, children: [
+            Wrap(spacing: 8, runSpacing: 8, children: [
               FilterChip(label: Text(context.yawmy.highPriorityFilter), selected: _priority != null,
                 onSelected: (value) => setState(() => _priority = value ? TaskPriority.high : null)),
               FilterChip(label: Text(context.yawmy.completedFilter), selected: _completed == true,
@@ -98,8 +98,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               FilterChip(label: Text(context.yawmy.pendingFilter), selected: _completed == false,
                 onSelected: (value) => setState(() => _completed = value ? false : null)),
             ]),
+            const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _category ?? 'all', decoration: InputDecoration(labelText: context.yawmy.category),
+              isExpanded: true,
+              value: _category ?? 'all', decoration: InputDecoration(labelText: context.yawmy.category, floatingLabelBehavior: FloatingLabelBehavior.always),
               items: [
                 DropdownMenuItem(value: 'all', child: Text(context.yawmy.all)),
                 DropdownMenuItem(value: 'work', child: Text(context.yawmy.categoryWork)),
