@@ -23,7 +23,7 @@ abstract final class YawmyTheme {
     return ThemeData(
       useMaterial3: true,
       fontFamily: english ? 'Manrope' : 'Alexandria',
-      fontFamilyFallback: const ['Manrope'],
+      fontFamilyFallback: english ? const ['Alexandria'] : const ['Manrope'],
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
         backgroundColor: scheme.surface,
@@ -39,6 +39,7 @@ abstract final class YawmyTheme {
       checkboxTheme: CheckboxThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,

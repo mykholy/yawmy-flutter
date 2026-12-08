@@ -48,7 +48,9 @@ class NativeReminderScheduler implements RecoverableReminderScheduler {
     (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<void> _initialize() async {
-    if (!supported) throw UnsupportedError('Native reminders require Android or iOS');
+    if (!supported) {
+      throw UnsupportedError('Native reminders require Android or iOS');
+    }
     try {
       await (_initialization ??= _setup());
     } catch (_) {

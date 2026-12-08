@@ -98,7 +98,9 @@ class _TaskEditorState extends State<TaskEditor> {
             OutlinedButton.icon(onPressed: () async {
               final date = await showDatePicker(context: context, initialDate: _date,
                 firstDate: DateTime(2000), lastDate: DateTime(2100));
-              if (mounted && date != null) setState(() => _date = date);
+              if (mounted && date != null) {
+                setState(() => _date = date);
+              }
             }, icon: const Icon(Icons.calendar_today_outlined),
               label: Text(MaterialLocalizations.of(context).formatMediumDate(_date))),
             const SizedBox(height: 12),
@@ -118,7 +120,9 @@ class _TaskEditorState extends State<TaskEditor> {
               OutlinedButton.icon(onPressed: () async {
                 final time = await showTimePicker(context: context,
                   initialTime: _reminderTime ?? TimeOfDay.now());
-                if (mounted && time != null) setState(() => _reminderTime = time);
+                if (mounted && time != null) {
+                  setState(() => _reminderTime = time);
+                }
               }, icon: const Icon(Icons.notifications_outlined),
                 label: Text(_reminderTime?.format(context) ?? context.yawmy.setReminder)),
               if (_reminderTime != null)
