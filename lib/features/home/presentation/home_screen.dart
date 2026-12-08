@@ -489,6 +489,10 @@ class _TaskTile extends StatelessWidget {
       child: ListTile(
         leading: Checkbox(
           value: task.isCompleted,
+          semanticLabel:
+              task.isCompleted
+                  ? context.yawmy.reopenTask(task.title)
+                  : context.yawmy.completeTask(task.title),
           onChanged: enabled ? (_) => onToggle() : null,
         ),
         title: Text(
@@ -524,6 +528,7 @@ class _TaskTile extends StatelessWidget {
           ],
         ),
         trailing: PopupMenuButton<String>(
+          tooltip: context.yawmy.taskActions(task.title),
           enabled: enabled,
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
           itemBuilder:
