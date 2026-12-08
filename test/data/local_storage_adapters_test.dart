@@ -34,8 +34,13 @@ void main() {
   test('settings persist across repository instances', () async {
     final repo = LocalPreferencesRepository(prefs);
     expect((await repo.load()).language, AppLanguage.arabic);
-    await repo.save(const AppPreferences(language: AppLanguage.english,
-      appearance: AppAppearance.dark, onboardingComplete: true));
+    await repo.save(
+      const AppPreferences(
+        language: AppLanguage.english,
+        appearance: AppAppearance.dark,
+        onboardingComplete: true,
+      ),
+    );
     final restored = await LocalPreferencesRepository(prefs).load();
     expect(restored.language, AppLanguage.english);
     expect(restored.appearance, AppAppearance.dark);
@@ -47,7 +52,10 @@ void main() {
     expect(await store.load(), isNull);
     await store.save(FocusSession.idle(const Duration(minutes: 25)).start(now));
     final restored = await LocalActiveFocusStore(prefs).load();
-    expect(restored!.remaining(now.add(const Duration(minutes: 3))), const Duration(minutes: 22));
+    expect(
+      restored!.remaining(now.add(const Duration(minutes: 3))),
+      const Duration(minutes: 22),
+    );
   });
 
   test('focus history round trip and immutable loaded records', () async {
@@ -60,21 +68,37 @@ void main() {
     expect(() => restored.add(record), throwsUnsupportedError);
   });
 
-  test('malformed persisted data fails explicitly without overwriting it', () async {
-    for (final key in [LocalPreferencesRepository.key, LocalActiveFocusStore.key, LocalFocusHistory.key]) {
-      prefs.values[key] = '{broken';
-    }
-    await expectLater(LocalPreferencesRepository(prefs).load(), throwsFormatException);
-    await expectLater(LocalActiveFocusStore(prefs).load(), throwsFormatException);
-    await expectLater(LocalFocusHistory(prefs).load(), throwsFormatException);
-    expect(prefs.values.values, everyElement('{broken'));
-  });
+  test(
+    'malformed persisted data fails explicitly without overwriting it',
+    () async {
+      for (final key in [
+        LocalPreferencesRepository.key,
+        LocalActiveFocusStore.key,
+        LocalFocusHistory.key,
+      ]) {
+        prefs.values[key] = '{broken';
+      }
+      await expectLater(
+        LocalPreferencesRepository(prefs).load(),
+        throwsFormatException,
+      );
+      await expectLater(
+        LocalActiveFocusStore(prefs).load(),
+        throwsFormatException,
+      );
+      await expectLater(LocalFocusHistory(prefs).load(), throwsFormatException);
+      expect(prefs.values.values, everyElement('{broken'));
+    },
+  );
 
   test('failed settings write preserves previous value', () async {
     final repo = LocalPreferencesRepository(prefs);
     await repo.save(const AppPreferences(appearance: AppAppearance.light));
     prefs.writeFailures.add(LocalPreferencesRepository.key);
-    await expectLater(repo.save(const AppPreferences(appearance: AppAppearance.dark)), throwsStateError);
+    await expectLater(
+      repo.save(const AppPreferences(appearance: AppAppearance.dark)),
+      throwsStateError,
+    );
     expect((await repo.load()).appearance, AppAppearance.light);
   });
 }

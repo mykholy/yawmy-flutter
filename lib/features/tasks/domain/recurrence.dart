@@ -11,10 +11,26 @@ class RecurrenceRule {
   DateTime nextAfter(DateTime previous) {
     final days = interval * (frequency == RepeatFrequency.weekly ? 7 : 1);
     return previous.isUtc
-      ? DateTime.utc(previous.year, previous.month, previous.day + days,
-          previous.hour, previous.minute, previous.second, previous.millisecond, previous.microsecond)
-      : DateTime(previous.year, previous.month, previous.day + days,
-          previous.hour, previous.minute, previous.second, previous.millisecond, previous.microsecond);
+        ? DateTime.utc(
+          previous.year,
+          previous.month,
+          previous.day + days,
+          previous.hour,
+          previous.minute,
+          previous.second,
+          previous.millisecond,
+          previous.microsecond,
+        )
+        : DateTime(
+          previous.year,
+          previous.month,
+          previous.day + days,
+          previous.hour,
+          previous.minute,
+          previous.second,
+          previous.millisecond,
+          previous.microsecond,
+        );
   }
 
   String occurrenceId(String seriesId, DateTime date) =>

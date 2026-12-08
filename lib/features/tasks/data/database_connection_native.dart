@@ -6,5 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 QueryExecutor openTaskDatabase() => LazyDatabase(() async {
   final directory = await getApplicationDocumentsDirectory();
-  return NativeDatabase.createInBackground(File(p.join(directory.path, 'yawmy.sqlite')));
+  return NativeDatabase.createInBackground(
+    File(p.join(directory.path, 'yawmy.sqlite')),
+  );
 });

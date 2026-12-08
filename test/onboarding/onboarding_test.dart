@@ -9,13 +9,22 @@ import '../settings/preferences_test.dart' show MemoryPreferences;
 void main() {
   testWidgets('three onboarding steps persist completion', (tester) async {
     final repo = MemoryPreferences();
-    final container = ProviderContainer(overrides: [
-      preferencesRepositoryProvider.overrideWithValue(repo),
-    ]);
+    final container = ProviderContainer(
+      overrides: [preferencesRepositoryProvider.overrideWithValue(repo)],
+    );
     addTearDown(container.dispose);
     await container.read(preferencesProvider.future);
-    await tester.pumpWidget(UncontrolledProviderScope(container: container,
-      child: const MaterialApp(locale: Locale('ar', 'EG'), supportedLocales: [Locale('ar', 'EG'), Locale('en')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: OnboardingScreen())));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('ar', 'EG'),
+          supportedLocales: [Locale('ar', 'EG'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: OnboardingScreen(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();

@@ -11,11 +11,16 @@ class LocalFocusHistory implements FocusHistoryRepository {
   Future<List<FocusRecord>> load() async {
     final raw = await preferences.getString(key);
     if (raw == null) return const [];
-    return List.unmodifiable((jsonDecode(raw) as List<Object?>).map(
-      (item) => FocusRecord.fromJson(item as Map<String, Object?>)));
+    return List.unmodifiable(
+      (jsonDecode(raw) as List<Object?>).map(
+        (item) => FocusRecord.fromJson(item as Map<String, Object?>),
+      ),
+    );
   }
 
   @override
-  Future<void> save(List<FocusRecord> records) =>
-    preferences.setString(key, jsonEncode(records.map((record) => record.toJson()).toList()));
+  Future<void> save(List<FocusRecord> records) => preferences.setString(
+    key,
+    jsonEncode(records.map((record) => record.toJson()).toList()),
+  );
 }

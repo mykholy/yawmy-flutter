@@ -13,20 +13,34 @@ import '../focus/active_focus_test.dart' show MemoryActiveFocusStore;
 import '../focus/focus_history_test.dart' show MemoryFocusHistory;
 
 void main() {
-  testWidgets('language switch persists and updates direction and typography', (tester) async {
+  testWidgets('language switch persists and updates direction and typography', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final preferences = MemoryPreferences()..value = const AppPreferences(onboardingComplete: true);
-    await tester.pumpWidget(ProviderScope(overrides: [
-      preferencesRepositoryProvider.overrideWithValue(preferences),
-      taskRepositoryProvider.overrideWithValue(MemoryRepository()),
-      activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
-      focusHistoryRepositoryProvider.overrideWithValue(MemoryFocusHistory()),
-    ], child: const YawmyApp()));
+    final preferences =
+        MemoryPreferences()
+          ..value = const AppPreferences(onboardingComplete: true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          preferencesRepositoryProvider.overrideWithValue(preferences),
+          taskRepositoryProvider.overrideWithValue(MemoryRepository()),
+          activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
+          focusHistoryRepositoryProvider.overrideWithValue(
+            MemoryFocusHistory(),
+          ),
+        ],
+        child: const YawmyApp(),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(Directionality.of(tester.element(find.text('يومك يبدأ هنا'))), TextDirection.rtl);
+    expect(
+      Directionality.of(tester.element(find.text('يومك يبدأ هنا'))),
+      TextDirection.rtl,
+    );
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('English'));

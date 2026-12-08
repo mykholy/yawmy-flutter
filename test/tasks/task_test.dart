@@ -8,8 +8,14 @@ void main() {
       Task(id: '1', title: title, createdAt: now);
 
   test('trims task title', () => expect(make('  task  ').title, 'task'));
-  test('rejects blank titles', () => expect(() => make(' '), throwsArgumentError));
-  test('rejects long titles', () => expect(() => make(List.filled(121, 'a').join()), throwsArgumentError));
+  test(
+    'rejects blank titles',
+    () => expect(() => make(' '), throwsArgumentError),
+  );
+  test(
+    'rejects long titles',
+    () => expect(() => make(List.filled(121, 'a').join()), throwsArgumentError),
+  );
   test('toggle preserves identity and is reversible', () {
     final completed = make().toggle(now);
     expect(completed.completedAt, now);

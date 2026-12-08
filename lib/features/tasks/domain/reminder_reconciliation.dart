@@ -23,14 +23,21 @@ class ReminderReconciliation {
     for (final task in next) {
       final old = before[task.id];
       if (old?.reminderAt == null && task.reminderAt == null) continue;
-      if (old != null && old.reminderAt == task.reminderAt &&
-          old.isCompleted == task.isCompleted && old.title == task.title) {
+      if (old != null &&
+          old.reminderAt == task.reminderAt &&
+          old.isCompleted == task.isCompleted &&
+          old.title == task.title) {
         continue;
       }
       try {
         final scheduled = await ReminderCoordinator(scheduler, clock).reconcile(
-          taskId: task.id, title: task.title, at: task.reminderAt, completed: task.isCompleted);
-        if (!scheduled && !task.isCompleted &&
+          taskId: task.id,
+          title: task.title,
+          at: task.reminderAt,
+          completed: task.isCompleted,
+        );
+        if (!scheduled &&
+            !task.isCompleted &&
             (task.reminderAt?.isAfter(clock()) ?? false)) {
           success = false;
         }

@@ -67,7 +67,10 @@ class Task {
     completedAt: _date(json['completedAt']),
     priority: TaskPriority.values.byName(json['priority'] as String),
     category: json['category'] as String,
-    repeat: json['repeat'] == null ? null : RepeatFrequency.values.byName(json['repeat'] as String),
+    repeat:
+        json['repeat'] == null
+            ? null
+            : RepeatFrequency.values.byName(json['repeat'] as String),
     seriesId: json['seriesId'] as String?,
     reminderAt: _date(json['reminderAt']),
   );
