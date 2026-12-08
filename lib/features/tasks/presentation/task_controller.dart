@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../data/native_reminder_scheduler.dart';
 import '../domain/reminder_scheduler.dart';
 import '../domain/reminder_reconciliation.dart';
+import '../domain/reminder_recovery.dart';
 import 'package:flutter/foundation.dart';
 import '../data/database_connection.dart';
 import '../data/task_database.dart';
@@ -35,7 +36,21 @@ class TaskController extends AsyncNotifier<List<Task>> {
   bool _writing = false;
 
   @override
-  Future<List<Task>> build() => ref.watch(taskRepositoryProvider).load();
+  Future<List<Task>> build() async {
+    final repository = ref.watch(taskRepositoryProvider);
+    final clock = ref.read(clockProvider);
+    final tasks = await repository.load();
+    try {
+      final scheduler = ref.read(reminderSchedulerProvider);
+      if (scheduler is RecoverableReminderScheduler) {
+        final repaired = await ReminderRecovery(scheduler, clock).restore(tasks);
+        if (!repaired) debugPrint('Yawmy reminder recovery incomplete');
+      }
+    } catch (_) {
+      debugPrint('Yawmy reminder service unavailable');
+    }
+    return tasks;
+  }
 
   Future<void> add(String title, {TaskPriority priority = TaskPriority.normal,
       String category = 'personal', DateTime? dueDate, RepeatFrequency? repeat, DateTime? reminderAt}) async {

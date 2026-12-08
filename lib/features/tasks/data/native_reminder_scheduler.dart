@@ -18,6 +18,8 @@ class ReminderIds {
     return Map<String, int>.from(jsonDecode(raw) as Map);
   }
 
+  Future<Set<String>> knownTaskIds() async => (await _load()).keys.toSet();
+
   Future<int?> find(String taskId) async => (await _load())[taskId];
 
   Future<int> allocate(String taskId) async {
@@ -35,12 +37,13 @@ class ReminderIds {
   }
 }
 
-class NativeReminderScheduler implements ReminderScheduler {
+class NativeReminderScheduler implements RecoverableReminderScheduler {
   NativeReminderScheduler(this.plugin, this.ids);
   final FlutterLocalNotificationsPlugin plugin;
   final ReminderIds ids;
   Future<void>? _initialization;
 
+  @override
   bool get supported => !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
@@ -61,6 +64,22 @@ class NativeReminderScheduler implements ReminderScheduler {
       iOS: DarwinInitializationSettings(requestAlertPermission: false,
         requestBadgePermission: false, requestSoundPermission: false),
     ));
+  }
+
+  @override
+  Future<Set<String>> knownTaskIds() => ids.knownTaskIds();
+
+  @override
+  Future<bool> permissionGranted() async {
+    if (!supported) return false;
+    await _initialize();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.areNotificationsEnabled() ?? false;
+    }
+    final permissions = await plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+      ?.checkPermissions();
+    return permissions?.isEnabled ?? false;
   }
 
   @override
