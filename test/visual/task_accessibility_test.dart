@@ -10,6 +10,10 @@ import '../tasks/task_controller_test.dart' show MemoryRepository;
 void main() {
   for (final locale in [const Locale('ar', 'EG'), const Locale('en')]) {
     testWidgets('task controls identify their target in ${locale.languageCode}', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final now = DateTime(2026, 12, 8);
       final repository = MemoryRepository();
       await repository.save([Task(id: 'a', title: 'Read', createdAt: now, dueDate: now)]);
@@ -24,6 +28,8 @@ void main() {
       await tester.pumpAndSettle();
       final copy = lookupAppLocalizations(locale);
       await tester.ensureVisible(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      expect(find.byType(Checkbox).hitTestable(), findsOneWidget);
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).semanticLabel, copy.completeTask('Read'));
       expect(tester.widget<PopupMenuButton<String>>(find.byType(PopupMenuButton<String>)).tooltip, copy.taskActions('Read'));
       await tester.tap(find.byType(Checkbox));
