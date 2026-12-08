@@ -1,3 +1,5 @@
+import 'recurrence.dart';
+
 enum TaskPriority { low, normal, high }
 
 class Task {
@@ -9,6 +11,8 @@ class Task {
     this.completedAt,
     this.priority = TaskPriority.normal,
     this.category = 'personal',
+    this.repeat,
+    this.seriesId,
   }) : title = title.trim() {
     if (id.trim().isEmpty || this.title.isEmpty || this.title.length > 120) {
       throw ArgumentError('Invalid task identity or title');
@@ -22,6 +26,8 @@ class Task {
   final DateTime? completedAt;
   final TaskPriority priority;
   final String category;
+  final RepeatFrequency? repeat;
+  final String? seriesId;
 
   bool get isCompleted => completedAt != null;
 
@@ -33,6 +39,8 @@ class Task {
     completedAt: isCompleted ? null : now,
     priority: priority,
     category: category,
+    repeat: repeat,
+    seriesId: seriesId,
   );
 
   Map<String, Object?> toJson() => {
@@ -43,6 +51,8 @@ class Task {
     'completedAt': completedAt?.toIso8601String(),
     'priority': priority.name,
     'category': category,
+    'repeat': repeat?.name,
+    'seriesId': seriesId,
   };
 
   factory Task.fromJson(Map<String, Object?> json) => Task(
@@ -53,6 +63,8 @@ class Task {
     completedAt: _date(json['completedAt']),
     priority: TaskPriority.values.byName(json['priority'] as String),
     category: json['category'] as String,
+    repeat: json['repeat'] == null ? null : RepeatFrequency.values.byName(json['repeat'] as String),
+    seriesId: json['seriesId'] as String?,
   );
 
   static DateTime? _date(Object? value) =>

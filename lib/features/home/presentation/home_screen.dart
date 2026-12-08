@@ -46,7 +46,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final controller = ref.read(tasksProvider.notifier);
     await _perform(() => task == null
         ? controller.add(draft.title, priority: draft.priority,
-            category: draft.category, dueDate: draft.date)
+            category: draft.category, dueDate: draft.date, repeat: draft.repeat)
         : controller.edit(Task(
             id: task.id, title: draft.title, createdAt: task.createdAt,
             completedAt: task.completedAt, priority: draft.priority,
@@ -288,6 +288,7 @@ class _TaskTile extends StatelessWidget {
           decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
         subtitle: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(categoryLabel(task.category)),
+          if (task.repeat != null) const Icon(Icons.repeat_rounded, size: 16, semanticLabel: 'مهمة متكررة'),
           if (task.priority == TaskPriority.high)
             const Text('أولوية عالية', style: TextStyle(fontWeight: FontWeight.w600)),
         ]),
