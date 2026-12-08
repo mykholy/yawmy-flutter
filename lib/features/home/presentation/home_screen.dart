@@ -137,7 +137,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     SizedBox(height: 76, child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: 7,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      separatorBuilder: (_, __) => const SizedBox(width: 2),
                       itemBuilder: (context, index) {
                         final start = DateTime(selected.year, selected.month,
                           selected.day - ((selected.weekday + 1) % 7));
