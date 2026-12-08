@@ -38,12 +38,16 @@ class TaskController extends AsyncNotifier<List<Task>> {
   @override
   Future<List<Task>> build() async {
     final repository = ref.watch(taskRepositoryProvider);
-    final scheduler = ref.read(reminderSchedulerProvider);
     final clock = ref.read(clockProvider);
     final tasks = await repository.load();
-    if (scheduler is RecoverableReminderScheduler) {
-      final repaired = await ReminderRecovery(scheduler, clock).restore(tasks);
-      if (!repaired) debugPrint('Yawmy reminder recovery incomplete');
+    try {
+      final scheduler = ref.read(reminderSchedulerProvider);
+      if (scheduler is RecoverableReminderScheduler) {
+        final repaired = await ReminderRecovery(scheduler, clock).restore(tasks);
+        if (!repaired) debugPrint('Yawmy reminder recovery incomplete');
+      }
+    } catch (_) {
+      debugPrint('Yawmy reminder service unavailable');
     }
     return tasks;
   }
@@ -85,9 +89,17 @@ class TaskController extends AsyncNotifier<List<Task>> {
       final next = List<Task>.unmodifiable(transform(previous));
       await ref.read(taskRepositoryProvider).save(next);
       state = AsyncData(next);
-      final result = await ReminderReconciliation(ref.read(reminderSchedulerProvider),
-        ref.read(clockProvider)).apply(previous, next);
-      ref.read(reminderWarningProvider.notifier).state = !result;
+      var remindersOk = true;
+      if (previous.any((task) => task.reminderAt != null) ||
+          next.any((task) => task.reminderAt != null)) {
+        try {
+          remindersOk = await ReminderReconciliation(ref.read(reminderSchedulerProvider),
+            ref.read(clockProvider)).apply(previous, next);
+        } catch (_) {
+          remindersOk = false;
+        }
+      }
+      ref.read(reminderWarningProvider.notifier).state = !remindersOk;
     } finally {
       _writing = false;
     }
