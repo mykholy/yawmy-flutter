@@ -22,6 +22,8 @@ void main() {
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
     ], child: const YawmyApp()));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('تخطي'));
+    await tester.pumpAndSettle();
     expect(find.text('يومك يبدأ هنا'), findsOneWidget);
     await tester.tap(find.text('مهمة جديدة'));
     await tester.pumpAndSettle();
