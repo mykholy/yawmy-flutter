@@ -40,10 +40,10 @@ void main() {
     addTearDown(container.dispose);
     await container.read(preferencesProvider.future);
     final controller = container.read(preferencesProvider.notifier);
-    await controller.update(appearance: AppAppearance.dark);
+    await controller.savePreferences(appearance: AppAppearance.dark);
     expect(repository.value.appearance, AppAppearance.dark);
     repository.fail = true;
-    await expectLater(controller.update(language: AppLanguage.english), throwsStateError);
+    await expectLater(controller.savePreferences(language: AppLanguage.english), throwsStateError);
     expect(container.read(preferencesProvider).requireValue.language, AppLanguage.arabic);
   });
 }
