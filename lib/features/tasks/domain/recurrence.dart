@@ -18,5 +18,5 @@ class RecurrenceRule {
   }
 
   String occurrenceId(String seriesId, DateTime date) =>
-      '${seriesId}:${date.toUtc().microsecondsSinceEpoch}';
+      '$seriesId:${date.toUtc().microsecondsSinceEpoch}';
 }
