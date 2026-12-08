@@ -23,6 +23,8 @@ const assert = require('node:assert/strict');
         for (const key of ['flutter.yawmy.tasks.v1', 'yawmy.tasks.v1']) {
           localStorage.setItem(key, JSON.stringify(JSON.stringify(data)));
         }
+        const preferences = JSON.stringify(JSON.stringify({language: 'arabic', appearance: 'system', onboardingComplete: true}));
+        for (const key of ['flutter.yawmy.preferences.v1', 'yawmy.preferences.v1']) localStorage.setItem(key, preferences);
       }, tasks);
       const page = await context.newPage();
       const errors = [];
