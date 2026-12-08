@@ -18,6 +18,8 @@ class ReminderIds {
     return Map<String, int>.from(jsonDecode(raw) as Map);
   }
 
+  Future<Set<String>> knownTaskIds() async => (await _load()).keys.toSet();
+
   Future<int?> find(String taskId) async => (await _load())[taskId];
 
   Future<int> allocate(String taskId) async {
@@ -35,17 +37,22 @@ class ReminderIds {
   }
 }
 
-class NativeReminderScheduler implements ReminderScheduler {
+class NativeReminderScheduler implements RecoverableReminderScheduler {
   NativeReminderScheduler(this.plugin, this.ids);
   final FlutterLocalNotificationsPlugin plugin;
   final ReminderIds ids;
   Future<void>? _initialization;
 
-  bool get supported => !kIsWeb &&
-    (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  @override
+  bool get supported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<void> _initialize() async {
-    if (!supported) throw UnsupportedError('Native reminders require Android or iOS');
+    if (!supported) {
+      throw UnsupportedError('Native reminders require Android or iOS');
+    }
     try {
       await (_initialization ??= _setup());
     } catch (_) {
@@ -56,11 +63,40 @@ class NativeReminderScheduler implements ReminderScheduler {
 
   Future<void> _setup() async {
     tzdata.initializeTimeZones();
-    await plugin.initialize(const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(requestAlertPermission: false,
-        requestBadgePermission: false, requestSoundPermission: false),
-    ));
+    await plugin.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<Set<String>> knownTaskIds() => ids.knownTaskIds();
+
+  @override
+  Future<bool> permissionGranted() async {
+    if (!supported) return false;
+    await _initialize();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return await plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.areNotificationsEnabled() ??
+          false;
+    }
+    final permissions =
+        await plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >()
+            ?.checkPermissions();
+    return permissions?.isEnabled ?? false;
   }
 
   @override
@@ -68,24 +104,45 @@ class NativeReminderScheduler implements ReminderScheduler {
     if (!supported) return false;
     await _initialize();
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission() ?? false;
+      return await plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.requestNotificationsPermission() ??
+          false;
     }
-    return await plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-      ?.requestPermissions(alert: true, sound: true, badge: true) ?? false;
+    return await plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >()
+            ?.requestPermissions(alert: true, sound: true, badge: true) ??
+        false;
   }
 
   @override
-  Future<void> schedule({required String taskId, required String title, required DateTime at}) async {
+  Future<void> schedule({
+    required String taskId,
+    required String title,
+    required DateTime at,
+  }) async {
     await _initialize();
     final id = await ids.allocate(taskId);
-    await plugin.zonedSchedule(id, title, null,
+    await plugin.zonedSchedule(
+      id,
+      title,
+      null,
       tz.TZDateTime.from(at, tz.UTC),
-      const NotificationDetails(android: AndroidNotificationDetails(
-        'yawmy_tasks', 'Task reminders', importance: Importance.high),
-        iOS: DarwinNotificationDetails()),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'yawmy_tasks',
+          'Task reminders',
+          importance: Importance.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      payload: taskId);
+      payload: taskId,
+    );
   }
 
   @override

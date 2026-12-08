@@ -6,4 +6,8 @@ flutter create --project-name yawmy --org com.yawmy --platforms android,ios,web 
 bash scripts/fetch-fonts.sh
 python3 scripts/generate-brand-assets.py
 python3 scripts/configure-notifications.py
-flutter pub get
+if [[ -f pubspec.lock ]]; then
+  flutter pub get --enforce-lockfile
+else
+  flutter pub get
+fi

@@ -12,25 +12,34 @@ import '../tasks/task_controller_test.dart' show MemoryRepository;
 
 void main() {
   for (final width in [320.0, 390.0, 768.0]) {
-    testWidgets('focus and insights adapt at $width with larger text', (tester) async {
+    testWidgets('focus and insights adapt at $width with larger text', (
+      tester,
+    ) async {
       tester.view.physicalSize = Size(width, 720);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      Widget app(Widget screen) => ProviderScope(overrides: [
-        activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
-        taskRepositoryProvider.overrideWithValue(MemoryRepository()),
-      ], child: MaterialApp(
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: YawmyTheme.dark,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.5),
-            disableAnimations: true), child: child!,
+      Widget app(Widget screen) => ProviderScope(
+        overrides: [
+          activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
+          taskRepositoryProvider.overrideWithValue(MemoryRepository()),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: YawmyTheme.dark,
+          builder:
+              (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: const TextScaler.linear(1.5),
+                  disableAnimations: true,
+                ),
+                child: child!,
+              ),
+          home: Scaffold(body: screen),
         ),
-        home: Scaffold(body: screen),
-      ));
+      );
       await tester.pumpWidget(app(const FocusScreen()));
       await tester.pumpAndSettle();
       expect(find.text('25:00'), findsOneWidget);

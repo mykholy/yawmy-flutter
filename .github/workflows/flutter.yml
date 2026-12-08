@@ -20,17 +20,18 @@ jobs:
           channel: stable
           cache: true
       - run: bash scripts/bootstrap.sh
-      - name: Record resolved dependencies and formatting evidence
+      - name: Record resolved build dependencies
         run: |
           mkdir -p release-evidence
           cp pubspec.lock release-evidence/pubspec.lock
           flutter --version > release-evidence/flutter-version.txt
-          dart format --output=none lib test > release-evidence/format-report.txt
       - uses: actions/upload-artifact@v4
         with:
           name: release-reproducibility-evidence
           path: release-evidence/
           retention-days: 14
+      - name: Verify tracked Dart formatting
+        run: git ls-files -z -- 'lib/*.dart' 'test/*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
       - name: Analyze
         run: flutter analyze --fatal-infos --fatal-warnings
       - name: Tests

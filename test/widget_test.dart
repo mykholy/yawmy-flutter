@@ -15,12 +15,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(ProviderScope(overrides: [
-      preferencesRepositoryProvider.overrideWithValue(MemoryPreferences()),
-      activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
-        taskRepositoryProvider.overrideWithValue(MemoryRepository()),
-      clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
-    ], child: const YawmyApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          preferencesRepositoryProvider.overrideWithValue(MemoryPreferences()),
+          activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
+          taskRepositoryProvider.overrideWithValue(MemoryRepository()),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+        ],
+        child: const YawmyApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('تخطي'));
     await tester.pumpAndSettle();
@@ -31,8 +36,11 @@ void main() {
     await tester.ensureVisible(find.text('احفظ المهمة'));
     await tester.tap(find.text('احفظ المهمة'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('قراءة'), 120,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('قراءة'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('قراءة'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('تركيز'));

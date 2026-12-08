@@ -23,27 +23,39 @@ void main() {
     expect(value.onboardingComplete, isFalse);
   });
   test('round trip preserves all settings', () {
-    const value = AppPreferences(language: AppLanguage.english,
-      appearance: AppAppearance.dark, onboardingComplete: true);
+    const value = AppPreferences(
+      language: AppLanguage.english,
+      appearance: AppAppearance.dark,
+      onboardingComplete: true,
+    );
     expect(AppPreferences.fromJson(value.toJson()).toJson(), value.toJson());
   });
   test('unknown enum values safely fall back', () {
-    final value = AppPreferences.fromJson({'language': 'future', 'appearance': 'future'});
+    final value = AppPreferences.fromJson({
+      'language': 'future',
+      'appearance': 'future',
+    });
     expect(value.language, AppLanguage.arabic);
     expect(value.appearance, AppAppearance.system);
   });
   test('controller persists updates and retains state on failure', () async {
     final repository = MemoryPreferences();
-    final container = ProviderContainer(overrides: [
-      preferencesRepositoryProvider.overrideWithValue(repository),
-    ]);
+    final container = ProviderContainer(
+      overrides: [preferencesRepositoryProvider.overrideWithValue(repository)],
+    );
     addTearDown(container.dispose);
     await container.read(preferencesProvider.future);
     final controller = container.read(preferencesProvider.notifier);
     await controller.savePreferences(appearance: AppAppearance.dark);
     expect(repository.value.appearance, AppAppearance.dark);
     repository.fail = true;
-    await expectLater(controller.savePreferences(language: AppLanguage.english), throwsStateError);
-    expect(container.read(preferencesProvider).requireValue.language, AppLanguage.arabic);
+    await expectLater(
+      controller.savePreferences(language: AppLanguage.english),
+      throwsStateError,
+    );
+    expect(
+      container.read(preferencesProvider).requireValue.language,
+      AppLanguage.arabic,
+    );
   });
 }
