@@ -4,14 +4,18 @@ import '../data/local_focus_history.dart';
 import '../domain/focus_record.dart';
 
 final focusHistoryRepositoryProvider = Provider<FocusHistoryRepository>(
-  (ref) => LocalFocusHistory(SharedPreferencesAsync()));
-final focusHistoryProvider = AsyncNotifierProvider<FocusHistoryController, List<FocusRecord>>(
-  FocusHistoryController.new);
+  (ref) => LocalFocusHistory(SharedPreferencesAsync()),
+);
+final focusHistoryProvider =
+    AsyncNotifierProvider<FocusHistoryController, List<FocusRecord>>(
+      FocusHistoryController.new,
+    );
 
 class FocusHistoryController extends AsyncNotifier<List<FocusRecord>> {
   bool _writing = false;
   @override
-  Future<List<FocusRecord>> build() => ref.watch(focusHistoryRepositoryProvider).load();
+  Future<List<FocusRecord>> build() =>
+      ref.watch(focusHistoryRepositoryProvider).load();
 
   Future<void> record(FocusRecord record) async {
     if (_writing) throw StateError('Focus history write in progress');

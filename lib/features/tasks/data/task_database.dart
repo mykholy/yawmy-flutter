@@ -15,10 +15,16 @@ class TaskDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => const [];
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(onCreate: (_) async {
-    await customStatement('CREATE TABLE tasks (id TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL, position INTEGER NOT NULL)');
-    await customStatement('CREATE TABLE metadata (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)');
-  });
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (_) async {
+      await customStatement(
+        'CREATE TABLE tasks (id TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL, position INTEGER NOT NULL)',
+      );
+      await customStatement(
+        'CREATE TABLE metadata (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)',
+      );
+    },
+  );
 }
 
 class SqliteTaskRepository implements TaskRepository {
@@ -28,17 +34,22 @@ class SqliteTaskRepository implements TaskRepository {
   Future<void>? _initialization;
 
   Future<void> _initialize() async {
-    final pending = _initialization ??= database.transaction(() async {
-      final marker = await database.customSelect(
-        "SELECT value FROM metadata WHERE key = 'legacy_imported'",
-      ).get();
-      if (marker.isNotEmpty) return;
-      final existing = await database.customSelect('SELECT id FROM tasks LIMIT 1').get();
-      if (existing.isEmpty) await _replace(await legacy.load());
-      await database.customStatement(
-        "INSERT INTO metadata (key, value) VALUES ('legacy_imported', '1')",
-      );
-    });
+    final pending =
+        _initialization ??= database.transaction(() async {
+          final marker =
+              await database
+                  .customSelect(
+                    "SELECT value FROM metadata WHERE key = 'legacy_imported'",
+                  )
+                  .get();
+          if (marker.isNotEmpty) return;
+          final existing =
+              await database.customSelect('SELECT id FROM tasks LIMIT 1').get();
+          if (existing.isEmpty) await _replace(await legacy.load());
+          await database.customStatement(
+            "INSERT INTO metadata (key, value) VALUES ('legacy_imported', '1')",
+          );
+        });
     try {
       await pending;
     } catch (_) {
@@ -61,12 +72,17 @@ class SqliteTaskRepository implements TaskRepository {
   @override
   Future<List<Task>> load() async {
     await _initialize();
-    final rows = await database.customSelect(
-      'SELECT payload FROM tasks ORDER BY position',
-    ).get();
-    return List.unmodifiable(rows.map((row) => Task.fromJson(
-      jsonDecode(row.read<String>('payload')) as Map<String, Object?>,
-    )));
+    final rows =
+        await database
+            .customSelect('SELECT payload FROM tasks ORDER BY position')
+            .get();
+    return List.unmodifiable(
+      rows.map(
+        (row) => Task.fromJson(
+          jsonDecode(row.read<String>('payload')) as Map<String, Object?>,
+        ),
+      ),
+    );
   }
 
   @override

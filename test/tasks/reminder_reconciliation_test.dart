@@ -9,16 +9,28 @@ class FakeScheduler implements ReminderScheduler {
   @override
   Future<bool> requestPermission() async => allowed;
   @override
-  Future<void> schedule({required String taskId, required String title, required DateTime at}) async {
+  Future<void> schedule({
+    required String taskId,
+    required String title,
+    required DateTime at,
+  }) async {
     calls.add('schedule:$taskId');
   }
+
   @override
-  Future<void> cancel(String taskId) async { calls.add('cancel:$taskId'); }
+  Future<void> cancel(String taskId) async {
+    calls.add('cancel:$taskId');
+  }
 }
 
 void main() {
   final now = DateTime(2026, 12, 8, 9);
-  final task = Task(id: 'a', title: 'Read', createdAt: now, reminderAt: now.add(const Duration(hours: 1)));
+  final task = Task(
+    id: 'a',
+    title: 'Read',
+    createdAt: now,
+    reminderAt: now.add(const Duration(hours: 1)),
+  );
   late FakeScheduler scheduler;
   late ReminderReconciliation sync;
   setUp(() {
@@ -41,7 +53,12 @@ void main() {
     expect(scheduler.calls, ['cancel:a']);
   });
   test('reminder survives JSON and completion', () {
-    expect(Task.fromJson(task.toJson()).reminderAt!.isAtSameMomentAs(task.reminderAt!), isTrue);
+    expect(
+      Task.fromJson(
+        task.toJson(),
+      ).reminderAt!.isAtSameMomentAs(task.reminderAt!),
+      isTrue,
+    );
     expect(task.toggle(now).reminderAt, task.reminderAt);
   });
 }

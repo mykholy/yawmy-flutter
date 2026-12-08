@@ -16,5 +16,6 @@ bool sameDay(DateTime a, DateTime b) {
   final localA = a.toLocal();
   final localB = b.toLocal();
   return localA.year == localB.year &&
-      localA.month == localB.month && localA.day == localB.day;
+      localA.month == localB.month &&
+      localA.day == localB.day;
 }

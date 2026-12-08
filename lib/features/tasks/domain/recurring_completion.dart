@@ -19,9 +19,20 @@ List<Task> toggleWithRecurrence(List<Task> tasks, String id, DateTime now) {
     final date = rule.nextAfter(task.dueDate ?? task.createdAt);
     final nextId = rule.occurrenceId(series, date);
     if (!tasks.any((item) => item.id == nextId)) {
-      next = Task(id: nextId, title: task.title, createdAt: now, dueDate: date,
-        priority: task.priority, category: task.category, repeat: repeat, seriesId: series,
-        reminderAt: task.reminderAt == null ? null : rule.nextAfter(task.reminderAt!.toLocal()));
+      next = Task(
+        id: nextId,
+        title: task.title,
+        createdAt: now,
+        dueDate: date,
+        priority: task.priority,
+        category: task.category,
+        repeat: repeat,
+        seriesId: series,
+        reminderAt:
+            task.reminderAt == null
+                ? null
+                : rule.nextAfter(task.reminderAt!.toLocal()),
+      );
     }
   }
   if (next != null) result.add(next);

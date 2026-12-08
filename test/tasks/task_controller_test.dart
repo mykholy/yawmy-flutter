@@ -20,10 +20,12 @@ class MemoryRepository implements TaskRepository {
 void main() {
   test('add, toggle, delete, restore and reload', () async {
     final repo = MemoryRepository();
-    final container = ProviderContainer(overrides: [
-      taskRepositoryProvider.overrideWithValue(repo),
-      clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        taskRepositoryProvider.overrideWithValue(repo),
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ],
+    );
     addTearDown(container.dispose);
     await container.read(tasksProvider.future);
     final controller = container.read(tasksProvider.notifier);
@@ -41,27 +43,34 @@ void main() {
     final repo = MemoryRepository();
     final scheduler = FakeScheduler()..allowed = false;
     final now = DateTime(2026, 12, 8);
-    final container = ProviderContainer(overrides: [
-      taskRepositoryProvider.overrideWithValue(repo),
-      reminderSchedulerProvider.overrideWithValue(scheduler),
-      clockProvider.overrideWithValue(() => now),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        taskRepositoryProvider.overrideWithValue(repo),
+        reminderSchedulerProvider.overrideWithValue(scheduler),
+        clockProvider.overrideWithValue(() => now),
+      ],
+    );
     addTearDown(container.dispose);
     await container.read(tasksProvider.future);
-    await container.read(tasksProvider.notifier).add('Read', reminderAt: now.add(const Duration(hours: 1)));
+    await container
+        .read(tasksProvider.notifier)
+        .add('Read', reminderAt: now.add(const Duration(hours: 1)));
     expect(repo.tasks.single.title, 'Read');
     expect(container.read(tasksProvider).requireValue, hasLength(1));
     expect(container.read(reminderWarningProvider), isTrue);
   });
   test('failed persistence preserves visible data', () async {
     final repo = MemoryRepository();
-    final container = ProviderContainer(overrides: [
-      taskRepositoryProvider.overrideWithValue(repo),
-    ]);
+    final container = ProviderContainer(
+      overrides: [taskRepositoryProvider.overrideWithValue(repo)],
+    );
     addTearDown(container.dispose);
     await container.read(tasksProvider.future);
     repo.fail = true;
-    await expectLater(container.read(tasksProvider.notifier).add('task'), throwsStateError);
+    await expectLater(
+      container.read(tasksProvider.notifier).add('task'),
+      throwsStateError,
+    );
     expect(container.read(tasksProvider).requireValue, isEmpty);
   });
 }
