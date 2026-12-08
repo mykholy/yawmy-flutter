@@ -13,7 +13,7 @@ class PreferencesController extends AsyncNotifier<AppPreferences> {
   @override
   Future<AppPreferences> build() => ref.watch(preferencesRepositoryProvider).load();
 
-  Future<void> update({AppLanguage? language, AppAppearance? appearance,
+  Future<void> savePreferences({AppLanguage? language, AppAppearance? appearance,
       bool? onboardingComplete}) async {
     if (_saving || !state.hasValue) throw StateError('Preferences not ready');
     _saving = true;
