@@ -60,12 +60,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final selected = _selected ?? now;
     final theme = Theme.of(context);
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: state.hasValue && !_busy ? () => _editor(selected) : null,
-        backgroundColor: YawmyTheme.forest,
-        foregroundColor: YawmyTheme.lime,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('مهمة جديدة'),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: FilledButton.icon(
+                key: const ValueKey('quick-add-task'),
+                onPressed: state.hasValue && !_busy ? () => _editor(selected) : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: YawmyTheme.forest, foregroundColor: YawmyTheme.lime,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                ),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('مهمة جديدة'),
+              ),
+            ),
+          ),
+        ),
       ),
       body: SafeArea(
         child: Center(
@@ -88,7 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 final visible = daily.where((task) =>
                   _showCompleted || !task.isCompleted).toList();
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 112),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                   children: [
                     Row(children: [
                       Container(
@@ -107,21 +123,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         if (mounted && picked != null) setState(() => _selected = picked);
                       }, icon: const Icon(Icons.calendar_month_outlined)),
                     ]),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 22),
                     Text('يومك يبدأ هنا', style: theme.textTheme.headlineMedium
                         ?.copyWith(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 6),
                     Text('خطوة صغيرة كل يوم بتفرق.', style: theme.textTheme.bodyLarge),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 18),
                     _ProgressCard(summary: summary),
                     const SizedBox(height: 24),
                     Text('خطتك للأسبوع', style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
-                    SizedBox(height: 78, child: ListView.separated(
+                    SizedBox(height: 76, child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: 7,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      separatorBuilder: (_, __) => const SizedBox(width: 2),
                       itemBuilder: (context, index) {
                         final start = DateTime(selected.year, selected.month,
                           selected.day - ((selected.weekday + 1) % 7));
@@ -129,14 +145,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         final active = sameDay(date, selected);
                         return Semantics(
                           selected: active,
-                          child: ChoiceChip(
-                            label: Column(mainAxisSize: MainAxisSize.min, children: [
-                              Text(MaterialLocalizations.of(context).narrowWeekdays[date.weekday % 7]),
-                              const SizedBox(height: 4),
-                              Text(MaterialLocalizations.of(context).formatDecimal(date.day)),
-                            ]),
-                            showCheckmark: false, selected: active,
-                            onSelected: (_) => setState(() => _selected = date),
+                          button: true,
+                          label: MaterialLocalizations.of(context).formatFullDate(date),
+                          child: Material(
+                            color: active ? YawmyTheme.forest : theme.colorScheme.surfaceContainerLow,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(color: active ? YawmyTheme.forest : theme.colorScheme.outlineVariant),
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: () => setState(() => _selected = date),
+                              child: SizedBox(
+                                width: 48,
+                                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  Text(MaterialLocalizations.of(context).narrowWeekdays[date.weekday % 7],
+                                    style: TextStyle(color: active ? YawmyTheme.lime : theme.colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600)),
+                                  const SizedBox(height: 4),
+                                  Text(MaterialLocalizations.of(context).formatDecimal(date.day),
+                                    style: TextStyle(color: active ? Colors.white : theme.colorScheme.onSurface,
+                                      fontWeight: FontWeight.w800, fontSize: 16)),
+                                ]),
+                              ),
+                            ),
                           ),
                         );
                       },
@@ -254,7 +286,11 @@ class _TaskTile extends StatelessWidget {
           onChanged: enabled ? (_) => onToggle() : null),
         title: Text(task.title, style: TextStyle(fontWeight: FontWeight.w600,
           decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
-        subtitle: Text(categoryLabel(task.category)),
+        subtitle: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(categoryLabel(task.category)),
+          if (task.priority == TaskPriority.high)
+            const Text('أولوية عالية', style: TextStyle(fontWeight: FontWeight.w600)),
+        ]),
         trailing: PopupMenuButton<String>(
           enabled: enabled,
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
