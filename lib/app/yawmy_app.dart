@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/settings/domain/app_preferences.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/settings/presentation/preferences_controller.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -15,7 +16,8 @@ class YawmyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appearance = ref.watch(preferencesProvider).valueOrNull?.appearance ?? AppAppearance.system;
+    final preferences = ref.watch(preferencesProvider);
+    final appearance = preferences.valueOrNull?.appearance ?? AppAppearance.system;
     return MaterialApp(
       themeMode: switch (appearance) {
         AppAppearance.system => ThemeMode.system,
@@ -29,7 +31,12 @@ class YawmyApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: YawmyTheme.light,
       darkTheme: YawmyTheme.dark,
-      home: const _AppShell(),
+      home: preferences.when(
+        loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        error: (_, __) => Scaffold(body: Center(child: TextButton(
+          onPressed: () => ref.invalidate(preferencesProvider), child: const Text('حاول تاني')))),
+        data: (value) => value.onboardingComplete ? const _AppShell() : const OnboardingScreen(),
+      ),
     );
   }
 }
