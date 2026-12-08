@@ -68,13 +68,13 @@ class _TaskEditorState extends State<TaskEditor> {
               maxLength: 120, decoration: InputDecoration(labelText: context.yawmy.message30),
               validator: (value) => (value ?? '').trim().isEmpty ? context.yawmy.message31 : null),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(value: _category,
+            DropdownButtonFormField<String>(isExpanded: true, value: _category,
               decoration: InputDecoration(labelText: context.yawmy.message32),
               items: ['personal', 'work', 'study', 'health'].map((category) =>
                 DropdownMenuItem(value: category, child: Text(categoryLabel(context, category)))).toList(),
               onChanged: (value) { if (value != null) setState(() => _category = value); }),
             const SizedBox(height: 12),
-            DropdownButtonFormField<TaskPriority>(value: _priority,
+            DropdownButtonFormField<TaskPriority>(isExpanded: true, value: _priority,
               decoration: InputDecoration(labelText: context.yawmy.message33),
               items: [
                 DropdownMenuItem(value: TaskPriority.low, child: Text(context.yawmy.message34)),
@@ -90,7 +90,7 @@ class _TaskEditorState extends State<TaskEditor> {
             }, icon: const Icon(Icons.calendar_today_outlined),
               label: Text(MaterialLocalizations.of(context).formatMediumDate(_date))),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(isExpanded: true, 
               value: _repeat?.name ?? 'none',
               decoration: InputDecoration(labelText: context.yawmy.message37),
               items: [
