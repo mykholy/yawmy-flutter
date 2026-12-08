@@ -24,6 +24,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _busy = true);
     try {
       await action();
+      if (mounted && ref.read(reminderWarningProvider)) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.yawmy.reminderFailed)));
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -47,11 +50,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final controller = ref.read(tasksProvider.notifier);
     await _perform(() => task == null
         ? controller.add(draft.title, priority: draft.priority,
-            category: draft.category, dueDate: draft.date, repeat: draft.repeat)
+            category: draft.category, dueDate: draft.date, repeat: draft.repeat, reminderAt: draft.reminderAt)
         : controller.edit(Task(
             id: task.id, title: draft.title, createdAt: task.createdAt,
             completedAt: task.completedAt, priority: draft.priority,
-            category: draft.category, dueDate: draft.date)));
+            category: draft.category, dueDate: draft.date, repeat: draft.repeat,
+            seriesId: task.seriesId, reminderAt: draft.reminderAt)));
   }
 
   @override
@@ -289,6 +293,7 @@ class _TaskTile extends StatelessWidget {
           decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
         subtitle: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(categoryLabel(context, task.category)),
+          if (task.reminderAt != null) Icon(Icons.notifications_outlined, size: 16, semanticLabel: context.yawmy.setReminder),
           if (task.repeat != null) Icon(Icons.repeat_rounded, size: 16, semanticLabel: context.yawmy.recurringTask),
           if (task.priority == TaskPriority.high)
             Text(context.yawmy.highPriority, style: TextStyle(fontWeight: FontWeight.w600)),

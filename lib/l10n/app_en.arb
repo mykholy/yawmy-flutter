@@ -115,5 +115,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "setReminder": "Set reminder",
+  "removeReminder": "Remove reminder",
+  "reminderHint": "Delivery may be delayed by device settings.",
+  "reminderUnsupported": "Reminders are available on Android and iOS.",
+  "reminderFuture": "Choose a future reminder time.",
+  "reminderFailed": "Task saved, but the reminder could not be updated. Check notification permissions."
 }

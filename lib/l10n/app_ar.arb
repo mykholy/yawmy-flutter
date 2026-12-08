@@ -84,5 +84,11 @@
   "progress": "{done} من {total} مهام",
   "scheduled": "إنجاز المهام المجدولة: {percent}%",
   "completedCount": "{count} مهام مكتملة",
-  "minutes": "{count} دقيقة"
+  "minutes": "{count} دقيقة",
+  "setReminder": "اضبط تذكير",
+  "removeReminder": "إلغاء التذكير",
+  "reminderHint": "ممكن التذكير يتأخر حسب إعدادات الجهاز.",
+  "reminderUnsupported": "التذكيرات متاحة على أندرويد و iOS.",
+  "reminderFuture": "اختار وقت تذكير في المستقبل.",
+  "reminderFailed": "المهمة اتحفظت لكن التذكير ما اتحدثش. راجع صلاحيات الإشعارات."
 }
