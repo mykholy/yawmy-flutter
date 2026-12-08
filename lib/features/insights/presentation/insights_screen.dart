@@ -109,7 +109,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               ],
               onChanged: (value) => setState(() => _category = value == 'all' ? null : value)),
             const SizedBox(height: 16),
-            if (matches.isEmpty) const Center(child: Padding(padding: EdgeInsets.all(24),
+            if (matches.isEmpty) Center(child: Padding(padding: const EdgeInsets.all(24),
                 child: Text(context.yawmy.message80))),
             for (final task in matches) Card(child: ListTile(
               leading: Icon(task.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked),

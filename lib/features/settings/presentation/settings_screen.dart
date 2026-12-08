@@ -73,7 +73,7 @@ class SettingsScreen extends ConsumerWidget {
           Card(child: ListTile(leading: const Icon(Icons.lock_outline),
             title: Text(context.yawmy.message12), subtitle: Text(context.yawmy.message13))),
           const SizedBox(height: 16),
-          const Center(child: const Text('Yawmy · 0.1.0')),
+          const Center(child: Text('Yawmy · 0.1.0')),
         ]),
       ),
     )));

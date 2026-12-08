@@ -200,8 +200,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             await ref.read(tasksProvider.notifier).delete(task.id);
                             if (!mounted) return;
                             ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
-                              content: Text(context.yawmy.message50),
-                              action: SnackBarAction(label: context.yawmy.message51, onPressed: () {
+                              content: Text(this.context.yawmy.message50),
+                              action: SnackBarAction(label: this.context.yawmy.message51, onPressed: () {
                                 _perform(() => ref.read(tasksProvider.notifier).restore(task));
                               }),
                             ));
