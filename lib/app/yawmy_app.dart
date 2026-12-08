@@ -52,21 +52,65 @@ class _AppShell extends StatefulWidget {
 class _AppShellState extends State<_AppShell> {
   int _index = 0;
 
+  static const _icons = [
+    Icons.today_outlined, Icons.timer_outlined,
+    Icons.insights_outlined, Icons.settings_outlined,
+  ];
+  static const _selectedIcons = [
+    Icons.today_rounded, Icons.timer_rounded,
+    Icons.insights_rounded, Icons.settings_rounded,
+  ];
+
+  void _select(int index) {
+    if (index == _index) return;
+    setState(() => _index = index);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final copy = context.yawmy;
+    final labels = [copy.appName, copy.focusTab, copy.insightsTab, copy.settingsTab];
+    final wide = MediaQuery.sizeOf(context).width >= 840;
     return Scaffold(
-      body: IndexedStack(index: _index, children: const [HomeScreen(), FocusScreen(), InsightsScreen(), SettingsScreen()]),
-      bottomNavigationBar: NavigationBar(
+      body: Row(children: [
+        if (wide) ...[
+          SafeArea(
+            child: NavigationRail(
+              selectedIndex: _index,
+              onDestinationSelected: _select,
+              labelType: NavigationRailLabelType.all,
+              groupAlignment: -0.7,
+              leading: Padding(
+                padding: const EdgeInsets.only(top: 20, bottom: 28),
+                child: Semantics(label: copy.appName, child: Container(
+                  width: 52, height: 52,
+                  decoration: BoxDecoration(color: YawmyTheme.forest,
+                    borderRadius: BorderRadius.circular(18)),
+                  child: const Icon(Icons.check_rounded, color: YawmyTheme.lime, size: 30),
+                )),
+              ),
+              destinations: [
+                for (var i = 0; i < labels.length; i++)
+                  NavigationRailDestination(icon: Icon(_icons[i]),
+                    selectedIcon: Icon(_selectedIcons[i]), label: Text(labels[i])),
+              ],
+            ),
+          ),
+          const VerticalDivider(width: 1),
+        ],
+        Expanded(key: const ValueKey('application-content'),
+          child: IndexedStack(index: _index, children: const [
+            HomeScreen(), FocusScreen(), InsightsScreen(), SettingsScreen(),
+          ]),
+        ),
+      ]),
+      bottomNavigationBar: wide ? null : NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
+        onDestinationSelected: _select,
         destinations: [
-          NavigationDestination(icon: const Icon(Icons.today_outlined),
-            selectedIcon: const Icon(Icons.today_rounded), label: context.yawmy.appName),
-          NavigationDestination(icon: const Icon(Icons.timer_outlined),
-            selectedIcon: const Icon(Icons.timer_rounded), label: context.yawmy.focusTab),
-          NavigationDestination(icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights_rounded), label: context.yawmy.insightsTab),
-          NavigationDestination(icon: const Icon(Icons.settings_outlined), selectedIcon: const Icon(Icons.settings_rounded), label: context.yawmy.settingsTab),
+          for (var i = 0; i < labels.length; i++)
+            NavigationDestination(icon: Icon(_icons[i]),
+              selectedIcon: Icon(_selectedIcons[i]), label: labels[i]),
         ],
       ),
     );
