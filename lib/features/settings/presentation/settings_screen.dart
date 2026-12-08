@@ -38,8 +38,10 @@ class SettingsScreen extends ConsumerWidget {
                     try {
                       await ref.read(preferencesProvider.notifier).savePreferences(appearance: value);
                     } catch (_) {
-                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')));
+                      }
                     }
                   },
                 ),
