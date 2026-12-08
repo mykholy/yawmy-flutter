@@ -144,7 +144,7 @@ packages:
     version: "1.0.3"
   flutter_localizations:
     dependency: "direct main"
-    description: flutter_localizations
+    description: flutter
     source: sdk
     version: "0.0.0"
   flutter_riverpod:
@@ -157,12 +157,12 @@ packages:
     version: "2.6.1"
   flutter_test:
     dependency: "direct dev"
-    description: flutter_test
+    description: flutter
     source: sdk
     version: "0.0.0"
   flutter_web_plugins:
     dependency: transitive
-    description: flutter_web_plugins
+    description: flutter
     source: sdk
     version: "0.0.0"
   http:
@@ -391,7 +391,7 @@ packages:
     version: "2.4.1"
   sky_engine:
     dependency: transitive
-    description: sky_engine
+    description: flutter
     source: sdk
     version: "0.0.0"
   source_span:
