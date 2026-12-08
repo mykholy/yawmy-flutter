@@ -25,7 +25,8 @@ void main() {
         ));
         await tester.pumpAndSettle();
         expect(find.byType(TextFormField), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('احفظ المهمة'), 120);
+        await tester.ensureVisible(find.text('احفظ المهمة'));
+        await tester.pumpAndSettle();
         expect(find.text('احفظ المهمة'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());

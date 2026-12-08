@@ -67,13 +67,13 @@ class _TaskEditorState extends State<TaskEditor> {
               maxLength: 120, decoration: const InputDecoration(labelText: 'اسم المهمة'),
               validator: (value) => (value ?? '').trim().isEmpty ? 'اكتب اسم المهمة' : null),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(value: _category,
+            DropdownButtonFormField<String>(isExpanded: true, value: _category,
               decoration: const InputDecoration(labelText: 'التصنيف'),
               items: ['personal', 'work', 'study', 'health'].map((category) =>
                 DropdownMenuItem(value: category, child: Text(categoryLabel(category)))).toList(),
               onChanged: (value) { if (value != null) setState(() => _category = value); }),
             const SizedBox(height: 12),
-            DropdownButtonFormField<TaskPriority>(value: _priority,
+            DropdownButtonFormField<TaskPriority>(isExpanded: true, value: _priority,
               decoration: const InputDecoration(labelText: 'الأولوية'),
               items: const [
                 DropdownMenuItem(value: TaskPriority.low, child: Text('منخفضة')),
@@ -89,7 +89,7 @@ class _TaskEditorState extends State<TaskEditor> {
             }, icon: const Icon(Icons.calendar_today_outlined),
               label: Text(MaterialLocalizations.of(context).formatMediumDate(_date))),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(isExpanded: true, 
               value: _repeat?.name ?? 'none',
               decoration: const InputDecoration(labelText: 'التكرار'),
               items: const [
