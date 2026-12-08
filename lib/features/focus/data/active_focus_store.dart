@@ -16,13 +16,16 @@ class LocalActiveFocusStore implements ActiveFocusStore {
   @override
   Future<FocusSession?> load() async {
     final raw = await preferences.getString(key);
-    return raw == null ? null : FocusSession.fromJson(jsonDecode(raw) as Map<String, Object?>);
+    return raw == null
+        ? null
+        : FocusSession.fromJson(jsonDecode(raw) as Map<String, Object?>);
   }
 
   @override
   Future<void> save(FocusSession session) =>
-    preferences.setString(key, jsonEncode(session.toJson()));
+      preferences.setString(key, jsonEncode(session.toJson()));
 }
 
 final activeFocusStoreProvider = Provider<ActiveFocusStore>(
-  (ref) => LocalActiveFocusStore(SharedPreferencesAsync()));
+  (ref) => LocalActiveFocusStore(SharedPreferencesAsync()),
+);

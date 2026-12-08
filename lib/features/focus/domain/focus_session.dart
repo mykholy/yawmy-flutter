@@ -10,12 +10,17 @@ class FocusSession {
   factory FocusSession.fromJson(Map<String, Object?> json) {
     final duration = Duration(milliseconds: json['durationMs'] as int);
     final remaining = Duration(milliseconds: json['remainingMs'] as int);
-    if (duration <= Duration.zero || remaining < Duration.zero || remaining > duration) {
+    if (duration <= Duration.zero ||
+        remaining < Duration.zero ||
+        remaining > duration) {
       throw const FormatException('Invalid focus timer snapshot');
     }
     final deadline = json['deadline'] as String?;
-    return FocusSession._(duration, remaining,
-      deadline == null ? null : DateTime.parse(deadline));
+    return FocusSession._(
+      duration,
+      remaining,
+      deadline == null ? null : DateTime.parse(deadline),
+    );
   }
 
   Map<String, Object?> toJson() => {
@@ -36,13 +41,17 @@ class FocusSession {
     return left > duration ? duration : left;
   }
 
-  bool isRunning(DateTime now) => deadline != null && remaining(now) > Duration.zero;
+  bool isRunning(DateTime now) =>
+      deadline != null && remaining(now) > Duration.zero;
   bool isComplete(DateTime now) => remaining(now) == Duration.zero;
 
   FocusSession start(DateTime now) {
     if (isRunning(now) || isComplete(now)) return this;
-    return FocusSession._(duration, remainingWhenPaused,
-        now.add(remainingWhenPaused));
+    return FocusSession._(
+      duration,
+      remainingWhenPaused,
+      now.add(remainingWhenPaused),
+    );
   }
 
   FocusSession pause(DateTime now) =>

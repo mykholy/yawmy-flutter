@@ -30,7 +30,11 @@ class ReminderRecovery {
       if (!await scheduler.permissionGranted()) return false;
       for (final task in desired.values) {
         try {
-          await scheduler.schedule(taskId: task.id, title: task.title, at: task.reminderAt!);
+          await scheduler.schedule(
+            taskId: task.id,
+            title: task.title,
+            at: task.reminderAt!,
+          );
         } catch (_) {
           success = false;
         }

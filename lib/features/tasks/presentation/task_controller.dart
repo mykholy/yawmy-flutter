@@ -15,17 +15,19 @@ import '../domain/recurrence.dart';
 import '../domain/recurring_completion.dart';
 import '../domain/task_repository.dart';
 
-final taskRepositoryProvider = Provider<TaskRepository>(
-  (ref) {
-    final legacy = LocalTaskRepository(SharedPreferencesAsync());
-    if (kIsWeb) return legacy;
-    final database = TaskDatabase(openTaskDatabase());
-    ref.onDispose(() => unawaited(database.close()));
-    return SqliteTaskRepository(database, legacy);
-  },
+final taskRepositoryProvider = Provider<TaskRepository>((ref) {
+  final legacy = LocalTaskRepository(SharedPreferencesAsync());
+  if (kIsWeb) return legacy;
+  final database = TaskDatabase(openTaskDatabase());
+  ref.onDispose(() => unawaited(database.close()));
+  return SqliteTaskRepository(database, legacy);
+});
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => NativeReminderScheduler(
+    FlutterLocalNotificationsPlugin(),
+    ReminderIds(SharedPreferencesAsync()),
+  ),
 );
-final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) =>
-  NativeReminderScheduler(FlutterLocalNotificationsPlugin(), ReminderIds(SharedPreferencesAsync())));
 final reminderWarningProvider = StateProvider<bool>((ref) => false);
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final tasksProvider = AsyncNotifierProvider<TaskController, List<Task>>(
@@ -43,7 +45,10 @@ class TaskController extends AsyncNotifier<List<Task>> {
     try {
       final scheduler = ref.read(reminderSchedulerProvider);
       if (scheduler is RecoverableReminderScheduler) {
-        final repaired = await ReminderRecovery(scheduler, clock).restore(tasks);
+        final repaired = await ReminderRecovery(
+          scheduler,
+          clock,
+        ).restore(tasks);
         if (!repaired) debugPrint('Yawmy reminder recovery incomplete');
       }
     } catch (_) {
@@ -52,32 +57,52 @@ class TaskController extends AsyncNotifier<List<Task>> {
     return tasks;
   }
 
-  Future<void> add(String title, {TaskPriority priority = TaskPriority.normal,
-      String category = 'personal', DateTime? dueDate, RepeatFrequency? repeat, DateTime? reminderAt}) async {
+  Future<void> add(
+    String title, {
+    TaskPriority priority = TaskPriority.normal,
+    String category = 'personal',
+    DateTime? dueDate,
+    RepeatFrequency? repeat,
+    DateTime? reminderAt,
+  }) async {
     final now = ref.read(clockProvider)();
     await _change((tasks) {
       var id = now.microsecondsSinceEpoch.toString();
       while (tasks.any((task) => task.id == id)) {
         id = '${id}_';
       }
-      return [...tasks, Task(id: id, title: title, createdAt: now,
-          priority: priority, category: category, dueDate: dueDate ?? now, repeat: repeat, reminderAt: reminderAt)];
+      return [
+        ...tasks,
+        Task(
+          id: id,
+          title: title,
+          createdAt: now,
+          priority: priority,
+          category: category,
+          dueDate: dueDate ?? now,
+          repeat: repeat,
+          reminderAt: reminderAt,
+        ),
+      ];
     });
   }
 
-  Future<void> toggle(String id) => _change((tasks) =>
-    toggleWithRecurrence(tasks, id, ref.read(clockProvider)()));
+  Future<void> toggle(String id) => _change(
+    (tasks) => toggleWithRecurrence(tasks, id, ref.read(clockProvider)()),
+  );
 
   Future<void> delete(String id) =>
       _change((tasks) => tasks.where((task) => task.id != id).toList());
 
-  Future<void> restore(Task task) => _change((tasks) => [
-    ...tasks.where((item) => item.id != task.id), task,
-  ]);
+  Future<void> restore(Task task) =>
+      _change((tasks) => [...tasks.where((item) => item.id != task.id), task]);
 
-  Future<void> edit(Task updated) => _change((tasks) => [
-    for (final task in tasks) if (task.id == updated.id) updated else task,
-  ]);
+  Future<void> edit(Task updated) => _change(
+    (tasks) => [
+      for (final task in tasks)
+        if (task.id == updated.id) updated else task,
+    ],
+  );
 
   Future<void> _change(List<Task> Function(List<Task>) transform) async {
     if (_writing || !state.hasValue) {
@@ -93,8 +118,10 @@ class TaskController extends AsyncNotifier<List<Task>> {
       if (previous.any((task) => task.reminderAt != null) ||
           next.any((task) => task.reminderAt != null)) {
         try {
-          remindersOk = await ReminderReconciliation(ref.read(reminderSchedulerProvider),
-            ref.read(clockProvider)).apply(previous, next);
+          remindersOk = await ReminderReconciliation(
+            ref.read(reminderSchedulerProvider),
+            ref.read(clockProvider),
+          ).apply(previous, next);
         } catch (_) {
           remindersOk = false;
         }
