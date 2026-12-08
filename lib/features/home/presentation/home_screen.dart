@@ -25,13 +25,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     try {
       await action();
       if (mounted && ref.read(reminderWarningProvider)) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.yawmy.reminderFailed)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.yawmy.reminderFailed)));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.yawmy.saveError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.yawmy.saveError)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -48,14 +50,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     if (draft == null || !mounted) return;
     final controller = ref.read(tasksProvider.notifier);
-    await _perform(() => task == null
-        ? controller.add(draft.title, priority: draft.priority,
-            category: draft.category, dueDate: draft.date, repeat: draft.repeat, reminderAt: draft.reminderAt)
-        : controller.edit(Task(
-            id: task.id, title: draft.title, createdAt: task.createdAt,
-            completedAt: task.completedAt, priority: draft.priority,
-            category: draft.category, dueDate: draft.date, repeat: draft.repeat,
-            seriesId: task.seriesId, reminderAt: draft.reminderAt)));
+    await _perform(
+      () =>
+          task == null
+              ? controller.add(
+                draft.title,
+                priority: draft.priority,
+                category: draft.category,
+                dueDate: draft.date,
+                repeat: draft.repeat,
+                reminderAt: draft.reminderAt,
+              )
+              : controller.edit(
+                Task(
+                  id: task.id,
+                  title: draft.title,
+                  createdAt: task.createdAt,
+                  completedAt: task.completedAt,
+                  priority: draft.priority,
+                  category: draft.category,
+                  dueDate: draft.date,
+                  repeat: draft.repeat,
+                  seriesId: task.seriesId,
+                  reminderAt: draft.reminderAt,
+                ),
+              ),
+    );
   }
 
   @override
@@ -75,11 +95,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: FilledButton.icon(
                 key: const ValueKey('quick-add-task'),
-                onPressed: state.hasValue && !_busy ? () => _editor(selected) : null,
+                onPressed:
+                    state.hasValue && !_busy ? () => _editor(selected) : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: YawmyTheme.forest, foregroundColor: YawmyTheme.lime,
+                  backgroundColor: YawmyTheme.forest,
+                  foregroundColor: YawmyTheme.lime,
                   minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                 ),
                 icon: const Icon(Icons.add_rounded),
                 label: Text(context.yawmy.newTask),
@@ -94,124 +118,252 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             constraints: const BoxConstraints(maxWidth: 760),
             child: state.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => Center(child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(context.yawmy.loadTasksError),
-                  TextButton(onPressed: () => ref.invalidate(tasksProvider),
-                    child: Text(context.yawmy.retry)),
-                ],
-              )),
+              error:
+                  (_, __) => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(context.yawmy.loadTasksError),
+                        TextButton(
+                          onPressed: () => ref.invalidate(tasksProvider),
+                          child: Text(context.yawmy.retry),
+                        ),
+                      ],
+                    ),
+                  ),
               data: (tasks) {
-                final daily = tasks.where((task) =>
-                  sameDay(task.dueDate ?? task.createdAt, selected)).toList();
+                final daily =
+                    tasks
+                        .where(
+                          (task) =>
+                              sameDay(task.dueDate ?? task.createdAt, selected),
+                        )
+                        .toList();
                 final summary = TaskSummary.fromTasks(daily);
-                final visible = daily.where((task) =>
-                  _showCompleted || !task.isCompleted).toList();
+                final visible =
+                    daily
+                        .where((task) => _showCompleted || !task.isCompleted)
+                        .toList();
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                   children: [
-                    Row(children: [
-                      Container(
-                        width: 46, height: 46,
-                        decoration: BoxDecoration(color: YawmyTheme.lime,
-                          borderRadius: BorderRadius.circular(16)),
-                        child: Icon(Icons.check_rounded, color: YawmyTheme.forest),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(context.yawmy.appName, style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800))),
-                      IconButton(tooltip: context.yawmy.chooseDay, onPressed: () async {
-                        final picked = await showDatePicker(context: context,
-                          initialDate: selected, firstDate: DateTime(2000),
-                          lastDate: DateTime(2100));
-                        if (mounted && picked != null) {
-                          setState(() => _selected = picked);
-                        }
-                      }, icon: const Icon(Icons.calendar_month_outlined)),
-                    ]),
+                    Row(
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: YawmyTheme.lime,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Icon(
+                            Icons.check_rounded,
+                            color: YawmyTheme.forest,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            context.yawmy.appName,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: context.yawmy.chooseDay,
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: selected,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                            );
+                            if (mounted && picked != null) {
+                              setState(() => _selected = picked);
+                            }
+                          },
+                          icon: const Icon(Icons.calendar_month_outlined),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 22),
-                    Text(context.yawmy.homeHeadline, style: theme.textTheme.headlineMedium
-                        ?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(
+                      context.yawmy.homeHeadline,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 6),
-                    Text(context.yawmy.homeSubtitle, style: theme.textTheme.bodyLarge),
+                    Text(
+                      context.yawmy.homeSubtitle,
+                      style: theme.textTheme.bodyLarge,
+                    ),
                     const SizedBox(height: 18),
                     _ProgressCard(summary: summary),
                     const SizedBox(height: 24),
-                    Text(context.yawmy.yourWeek, style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(
+                      context.yawmy.yourWeek,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 12),
-                    SizedBox(height: 76, child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: 7,
-                      separatorBuilder: (_, __) => const SizedBox(width: 2),
-                      itemBuilder: (context, index) {
-                        final start = DateTime(selected.year, selected.month,
-                          selected.day - ((selected.weekday + 1) % 7));
-                        final date = DateTime(start.year, start.month, start.day + index);
-                        final active = sameDay(date, selected);
-                        return Semantics(
-                          selected: active,
-                          button: true,
-                          label: MaterialLocalizations.of(context).formatFullDate(date),
-                          child: Material(
-                            color: active ? YawmyTheme.forest : theme.colorScheme.surfaceContainerLow,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: BorderSide(color: active ? YawmyTheme.forest : theme.colorScheme.outlineVariant),
-                            ),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () => setState(() => _selected = date),
-                              child: SizedBox(
-                                width: 48,
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                  Text(MaterialLocalizations.of(context).narrowWeekdays[date.weekday % 7],
-                                    style: TextStyle(color: active ? YawmyTheme.lime : theme.colorScheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w600)),
-                                  const SizedBox(height: 4),
-                                  Text(MaterialLocalizations.of(context).formatDecimal(date.day),
-                                    style: TextStyle(color: active ? Colors.white : theme.colorScheme.onSurface,
-                                      fontWeight: FontWeight.w800, fontSize: 16)),
-                                ]),
+                    SizedBox(
+                      height: 76,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: 7,
+                        separatorBuilder: (_, __) => const SizedBox(width: 2),
+                        itemBuilder: (context, index) {
+                          final start = DateTime(
+                            selected.year,
+                            selected.month,
+                            selected.day - ((selected.weekday + 1) % 7),
+                          );
+                          final date = DateTime(
+                            start.year,
+                            start.month,
+                            start.day + index,
+                          );
+                          final active = sameDay(date, selected);
+                          return Semantics(
+                            selected: active,
+                            button: true,
+                            label: MaterialLocalizations.of(
+                              context,
+                            ).formatFullDate(date),
+                            child: Material(
+                              color:
+                                  active
+                                      ? YawmyTheme.forest
+                                      : theme.colorScheme.surfaceContainerLow,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                side: BorderSide(
+                                  color:
+                                      active
+                                          ? YawmyTheme.forest
+                                          : theme.colorScheme.outlineVariant,
+                                ),
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () => setState(() => _selected = date),
+                                child: SizedBox(
+                                  width: 48,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        MaterialLocalizations.of(
+                                          context,
+                                        ).narrowWeekdays[date.weekday % 7],
+                                        style: TextStyle(
+                                          color:
+                                              active
+                                                  ? YawmyTheme.lime
+                                                  : theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        MaterialLocalizations.of(
+                                          context,
+                                        ).formatDecimal(date.day),
+                                        style: TextStyle(
+                                          color:
+                                              active
+                                                  ? Colors.white
+                                                  : theme.colorScheme.onSurface,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    )),
+                          );
+                        },
+                      ),
+                    ),
                     const SizedBox(height: 18),
-                    Row(children: [
-                      Expanded(child: Text(context.yawmy.yourTasks, style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800))),
-                      FilterChip(label: Text(context.yawmy.showCompleted), selected: _showCompleted,
-                        onSelected: (v) => setState(() => _showCompleted = v)),
-                    ]),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.yawmy.yourTasks,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        FilterChip(
+                          label: Text(context.yawmy.showCompleted),
+                          selected: _showCompleted,
+                          onSelected: (v) => setState(() => _showCompleted = v),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     if (visible.isEmpty)
-                      Padding(padding: const EdgeInsets.symmetric(vertical: 34),
-                        child: Column(children: [
-                          Icon(Icons.inbox_outlined, size: 48, color: theme.colorScheme.primary),
-                          const SizedBox(height: 12),
-                          Text(context.yawmy.emptyTasks),
-                        ])),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 34),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.inbox_outlined,
+                              size: 48,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(context.yawmy.emptyTasks),
+                          ],
+                        ),
+                      ),
                     for (final task in visible)
                       Padding(
                         key: ValueKey(task.id),
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: _TaskTile(task: task, enabled: !_busy,
-                          onToggle: () => _perform(() => ref.read(tasksProvider.notifier).toggle(task.id)),
+                        child: _TaskTile(
+                          task: task,
+                          enabled: !_busy,
+                          onToggle:
+                              () => _perform(
+                                () => ref
+                                    .read(tasksProvider.notifier)
+                                    .toggle(task.id),
+                              ),
                           onEdit: () => _editor(selected, task),
-                          onDelete: () => _perform(() async {
-                            await ref.read(tasksProvider.notifier).delete(task.id);
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
-                              content: Text(this.context.yawmy.taskDeleted),
-                              action: SnackBarAction(label: this.context.yawmy.undo, onPressed: () {
-                                _perform(() => ref.read(tasksProvider.notifier).restore(task));
+                          onDelete:
+                              () => _perform(() async {
+                                await ref
+                                    .read(tasksProvider.notifier)
+                                    .delete(task.id);
+                                if (!mounted) return;
+                                ScaffoldMessenger.of(this.context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      this.context.yawmy.taskDeleted,
+                                    ),
+                                    action: SnackBarAction(
+                                      label: this.context.yawmy.undo,
+                                      onPressed: () {
+                                        _perform(
+                                          () => ref
+                                              .read(tasksProvider.notifier)
+                                              .restore(task),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                );
                               }),
-                            ));
-                          }),
                         ),
                       ),
                   ],
@@ -235,42 +387,84 @@ class _ProgressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: YawmyTheme.forest, borderRadius: BorderRadius.circular(28),
+        color: YawmyTheme.forest,
+        borderRadius: BorderRadius.circular(28),
       ),
-      child: Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.yawmy.todayProgress, style: TextStyle(color: YawmyTheme.lime)),
-          const SizedBox(height: 10),
-          Text(context.yawmy.progress(summary.completed, summary.total),
-            style: const TextStyle(color: Colors.white, fontSize: 22,
-              fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
-          Text(context.yawmy.progressSubtitle, style: TextStyle(color: Color(0xFFC5D9CD))),
-        ])),
-        const SizedBox(width: 16),
-        TweenAnimationBuilder<double>(
-          tween: Tween(end: summary.progress),
-          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 550),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, _) => SizedBox.square(
-            dimension: 82,
-            child: Stack(alignment: Alignment.center, children: [
-              SizedBox.expand(child: CircularProgressIndicator(value: value,
-                strokeWidth: 7, strokeCap: StrokeCap.round,
-                color: YawmyTheme.lime, backgroundColor: const Color(0xFF426A5E))),
-              Text('${(value * 100).round()}%',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            ]),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.yawmy.todayProgress,
+                  style: TextStyle(color: YawmyTheme.lime),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  context.yawmy.progress(summary.completed, summary.total),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  context.yawmy.progressSubtitle,
+                  style: TextStyle(color: Color(0xFFC5D9CD)),
+                ),
+              ],
+            ),
           ),
-        ),
-      ]),
+          const SizedBox(width: 16),
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: summary.progress),
+            duration:
+                reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 550),
+            curve: Curves.easeOutCubic,
+            builder:
+                (context, value, _) => SizedBox.square(
+                  dimension: 82,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox.expand(
+                        child: CircularProgressIndicator(
+                          value: value,
+                          strokeWidth: 7,
+                          strokeCap: StrokeCap.round,
+                          color: YawmyTheme.lime,
+                          backgroundColor: const Color(0xFF426A5E),
+                        ),
+                      ),
+                      Text(
+                        '${(value * 100).round()}%',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _TaskTile extends StatelessWidget {
-  const _TaskTile({required this.task, required this.enabled,
-    required this.onToggle, required this.onEdit, required this.onDelete});
+  const _TaskTile({
+    required this.task,
+    required this.enabled,
+    required this.onToggle,
+    required this.onEdit,
+    required this.onDelete,
+  });
   final Task task;
   final bool enabled;
   final VoidCallback onToggle;
@@ -282,31 +476,64 @@ class _TaskTile extends StatelessWidget {
     final theme = Theme.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedContainer(
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+      duration:
+          reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
       decoration: BoxDecoration(
-        color: task.isCompleted ? theme.colorScheme.secondaryContainer : theme.colorScheme.surfaceContainerLow,
+        color:
+            task.isCompleted
+                ? theme.colorScheme.secondaryContainer
+                : theme.colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: ListTile(
-        leading: Checkbox(value: task.isCompleted,
-          onChanged: enabled ? (_) => onToggle() : null),
-        title: Text(task.title, style: TextStyle(fontWeight: FontWeight.w600,
-          decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
-        subtitle: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(categoryLabel(context, task.category)),
-          if (task.reminderAt != null) Icon(Icons.notifications_outlined, size: 16, semanticLabel: context.yawmy.setReminder),
-          if (task.repeat != null) Icon(Icons.repeat_rounded, size: 16, semanticLabel: context.yawmy.recurringTask),
-          if (task.priority == TaskPriority.high)
-            Text(context.yawmy.highPriority, style: TextStyle(fontWeight: FontWeight.w600)),
-        ]),
+        leading: Checkbox(
+          value: task.isCompleted,
+          onChanged: enabled ? (_) => onToggle() : null,
+        ),
+        title: Text(
+          task.title,
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+          ),
+        ),
+        subtitle: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(categoryLabel(context, task.category)),
+            if (task.reminderAt != null)
+              Icon(
+                Icons.notifications_outlined,
+                size: 16,
+                semanticLabel: context.yawmy.setReminder,
+              ),
+            if (task.repeat != null)
+              Icon(
+                Icons.repeat_rounded,
+                size: 16,
+                semanticLabel: context.yawmy.recurringTask,
+              ),
+            if (task.priority == TaskPriority.high)
+              Text(
+                context.yawmy.highPriority,
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+          ],
+        ),
         trailing: PopupMenuButton<String>(
           enabled: enabled,
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'edit', child: Text(context.yawmy.edit)),
-            PopupMenuItem(value: 'delete', child: Text(context.yawmy.delete)),
-          ],
+          itemBuilder:
+              (_) => [
+                PopupMenuItem(value: 'edit', child: Text(context.yawmy.edit)),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(context.yawmy.delete),
+                ),
+              ],
         ),
       ),
     );

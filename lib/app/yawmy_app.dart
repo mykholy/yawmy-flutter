@@ -18,7 +18,8 @@ class YawmyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider);
-    final appearance = preferences.valueOrNull?.appearance ?? AppAppearance.system;
+    final appearance =
+        preferences.valueOrNull?.appearance ?? AppAppearance.system;
     final english = preferences.valueOrNull?.language == AppLanguage.english;
     return MaterialApp(
       themeMode: switch (appearance) {
@@ -34,10 +35,24 @@ class YawmyApp extends ConsumerWidget {
       theme: english ? YawmyTheme.englishLight : YawmyTheme.light,
       darkTheme: english ? YawmyTheme.englishDark : YawmyTheme.dark,
       home: preferences.when(
-        loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (_, __) => Scaffold(body: Center(child: TextButton(
-          onPressed: () => ref.invalidate(preferencesProvider), child: Text(english ? 'Try again' : 'حاول تاني')))),
-        data: (value) => value.onboardingComplete ? const _AppShell() : const OnboardingScreen(),
+        loading:
+            () => const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+        error:
+            (_, __) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => ref.invalidate(preferencesProvider),
+                  child: Text(english ? 'Try again' : 'حاول تاني'),
+                ),
+              ),
+            ),
+        data:
+            (value) =>
+                value.onboardingComplete
+                    ? const _AppShell()
+                    : const OnboardingScreen(),
       ),
     );
   }
@@ -64,12 +79,16 @@ class _AppShellState extends State<_AppShell> {
   }
 
   static const _icons = [
-    Icons.today_outlined, Icons.timer_outlined,
-    Icons.insights_outlined, Icons.settings_outlined,
+    Icons.today_outlined,
+    Icons.timer_outlined,
+    Icons.insights_outlined,
+    Icons.settings_outlined,
   ];
   static const _selectedIcons = [
-    Icons.today_rounded, Icons.timer_rounded,
-    Icons.insights_rounded, Icons.settings_rounded,
+    Icons.today_rounded,
+    Icons.timer_rounded,
+    Icons.insights_rounded,
+    Icons.settings_rounded,
   ];
 
   void _select(int index) {
@@ -80,50 +99,83 @@ class _AppShellState extends State<_AppShell> {
   @override
   Widget build(BuildContext context) {
     final copy = context.yawmy;
-    final labels = [copy.appName, copy.focusTab, copy.insightsTab, copy.settingsTab];
+    final labels = [
+      copy.appName,
+      copy.focusTab,
+      copy.insightsTab,
+      copy.settingsTab,
+    ];
     final wide = MediaQuery.sizeOf(context).width >= 840;
     return Scaffold(
-      body: Row(children: [
-        if (wide) ...[
-          SafeArea(
-            child: NavigationRail(
-              selectedIndex: _index,
-              onDestinationSelected: _select,
-              labelType: NavigationRailLabelType.all,
-              groupAlignment: -0.7,
-              leading: Padding(
-                padding: const EdgeInsets.only(top: 20, bottom: 28),
-                child: Semantics(label: copy.appName, child: Container(
-                  width: 52, height: 52,
-                  decoration: BoxDecoration(color: YawmyTheme.forest,
-                    borderRadius: BorderRadius.circular(18)),
-                  child: const Icon(Icons.check_rounded, color: YawmyTheme.lime, size: 30),
-                )),
+      body: Row(
+        children: [
+          if (wide) ...[
+            SafeArea(
+              child: NavigationRail(
+                selectedIndex: _index,
+                onDestinationSelected: _select,
+                labelType: NavigationRailLabelType.all,
+                groupAlignment: -0.7,
+                leading: Padding(
+                  padding: const EdgeInsets.only(top: 20, bottom: 28),
+                  child: Semantics(
+                    label: copy.appName,
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: YawmyTheme.forest,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: YawmyTheme.lime,
+                        size: 30,
+                      ),
+                    ),
+                  ),
+                ),
+                destinations: [
+                  for (var i = 0; i < labels.length; i++)
+                    NavigationRailDestination(
+                      icon: Icon(_icons[i]),
+                      selectedIcon: Icon(_selectedIcons[i]),
+                      label: Text(labels[i]),
+                    ),
+                ],
               ),
-              destinations: [
-                for (var i = 0; i < labels.length; i++)
-                  NavigationRailDestination(icon: Icon(_icons[i]),
-                    selectedIcon: Icon(_selectedIcons[i]), label: Text(labels[i])),
+            ),
+            const VerticalDivider(width: 1),
+          ],
+          Expanded(
+            key: const ValueKey('application-content'),
+            child: IndexedStack(
+              index: _index,
+              children: const [
+                HomeScreen(),
+                FocusScreen(),
+                InsightsScreen(),
+                SettingsScreen(),
               ],
             ),
           ),
-          const VerticalDivider(width: 1),
-        ],
-        Expanded(key: const ValueKey('application-content'),
-          child: IndexedStack(index: _index, children: const [
-            HomeScreen(), FocusScreen(), InsightsScreen(), SettingsScreen(),
-          ]),
-        ),
-      ]),
-      bottomNavigationBar: wide ? null : NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _select,
-        destinations: [
-          for (var i = 0; i < labels.length; i++)
-            NavigationDestination(icon: Icon(_icons[i]),
-              selectedIcon: Icon(_selectedIcons[i]), label: labels[i]),
         ],
       ),
+      bottomNavigationBar:
+          wide
+              ? null
+              : NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: _select,
+                destinations: [
+                  for (var i = 0; i < labels.length; i++)
+                    NavigationDestination(
+                      icon: Icon(_icons[i]),
+                      selectedIcon: Icon(_selectedIcons[i]),
+                      label: labels[i],
+                    ),
+                ],
+              ),
     );
   }
 }
