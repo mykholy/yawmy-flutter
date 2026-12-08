@@ -42,14 +42,18 @@ const assert = require('node:assert/strict');
       // Enable Flutter's accessibility tree and use destination semantics rather than pixel coordinates.
       const enable = page.locator('flt-semantics-placeholder');
       if (await enable.count()) {
-        await enable.first().click({force: true, timeout: 5000});
+        await enable.first().evaluate(element => element.click());
+        await page.waitForTimeout(500);
       }
       const labels = language === 'english'
         ? ['Focus', 'Insights', 'Settings'] : ['تركيز', 'إنجازاتي', 'الإعدادات'];
       for (let i = 0; i < labels.length; i++) {
-        const destination = page.getByLabel(labels[i], {exact: true});
+        const destination = page.getByLabel(new RegExp('^' + labels[i] + '(?:\\s|$)', 'u'));
         // Flutter exposes labels through its semantics DOM. Fail rather than capture the wrong screen.
         await destination.first().click({timeout: 15000});
+        const headings = language === 'english'
+          ? ['Focus time', 'Your progress', 'Settings'] : ['وقت التركيز', 'إنجازاتك', 'الإعدادات'];
+        await page.getByLabel(headings[i], {exact: true}).first().waitFor({state: 'attached', timeout: 10000});
         await page.waitForTimeout(650);
         await capture(['focus', 'insights', 'settings'][i]);
       }
