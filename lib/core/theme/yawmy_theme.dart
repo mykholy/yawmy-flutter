@@ -19,9 +19,21 @@ abstract final class YawmyTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Alexandria',
+      fontFamilyFallback: const ['Manrope'],
+      navigationBarTheme: NavigationBarThemeData(
+        height: 72,
+        backgroundColor: scheme.surface,
+        indicatorColor: dark ? const Color(0xFF304F43) : lime,
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(
+          fontFamily: 'Alexandria', fontSize: 11, fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
+        )),
+      ),
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
       visualDensity: VisualDensity.standard,
+      checkboxTheme: CheckboxThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         border: OutlineInputBorder(

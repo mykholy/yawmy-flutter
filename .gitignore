@@ -9,3 +9,8 @@ android/local.properties
 **/Generated.xcconfig
 **/flutter_export_environment.sh
 coverage/
+
+# Reproducible build assets fetched from pinned upstream.
+/assets/fonts/*.ttf
+/assets/fonts/*-OFL.txt
+/assets/fonts/*.tmp
