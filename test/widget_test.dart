@@ -7,6 +7,10 @@ import 'tasks/task_controller_test.dart' show MemoryRepository;
 
 void main() {
   testWidgets('Arabic dashboard and task creation', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(ProviderScope(overrides: [
       taskRepositoryProvider.overrideWithValue(MemoryRepository()),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
@@ -19,6 +23,8 @@ void main() {
     await tester.ensureVisible(find.text('احفظ المهمة'));
     await tester.tap(find.text('احفظ المهمة'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('قراءة'), 120,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('قراءة'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('تركيز'));
