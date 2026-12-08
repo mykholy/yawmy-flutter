@@ -45,6 +45,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
   Future<void> _change(FocusSession next) async {
     if (!_ready || _changing || _unsaved != null) return;
+    // A user action can arrive between the deadline and the periodic tick.
+    // Settle an expired work session before permitting it to be overwritten.
+    final now = DateTime.now();
+    if (!_break && _session.deadline != null && _session.isComplete(now)) {
+      _tick();
+      return;
+    }
     setState(() => _changing = true);
     try {
       await ref.read(activeFocusStoreProvider).save(next);
@@ -177,7 +184,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               style: FilledButton.styleFrom(backgroundColor: YawmyTheme.lime,
                 foregroundColor: YawmyTheme.forest, minimumSize: const Size(0, 54)),
               onPressed: _unsaved != null || _changing ? null : () => _change(
-                complete ? _session.reset().start(now) : running ? _session.pause(now) : _session.start(now)),
+                complete ? _session.reset().start(DateTime.now()) : running ? _session.pause(DateTime.now()) : _session.start(DateTime.now())),
               child: Text(running ? context.yawmy.pause : complete ? context.yawmy.startAgain : context.yawmy.startFocus)),
             const SizedBox(height: 12),
             if (_unsaved != null) TextButton(onPressed: _saving ? null : _saveCompleted,
