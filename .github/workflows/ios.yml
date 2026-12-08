@@ -1,0 +1,38 @@
+name: iOS compile verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'ios/**'
+      - 'scripts/**'
+      - '.github/workflows/ios.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+      - run: bash scripts/bootstrap.sh
+      - name: Compile iOS without signing
+        run: flutter build ios --release --no-codesign
+      - name: Package build for inspection
+        run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app ios-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yawmy-ios-unsigned
+          path: ios-unsigned.zip
+          retention-days: 7
+          if-no-files-found: error
