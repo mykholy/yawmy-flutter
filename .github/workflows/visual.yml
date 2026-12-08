@@ -17,7 +17,7 @@ jobs:
           channel: stable
           cache: true
       - run: bash scripts/bootstrap.sh
-      - run: flutter build web
+      - run: flutter build web --dart-define=YAWMY_VISUAL_PREVIEW=true
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
