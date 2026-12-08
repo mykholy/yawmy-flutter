@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yawmy/features/tasks/domain/task.dart';
 import 'package:yawmy/features/tasks/domain/task_repository.dart';
 import 'package:yawmy/features/tasks/presentation/task_controller.dart';
+import 'reminder_reconciliation_test.dart' show FakeScheduler;
 
 class MemoryRepository implements TaskRepository {
   List<Task> tasks = [];
@@ -35,6 +36,22 @@ void main() {
     await controller.restore(task);
     container.invalidate(tasksProvider);
     expect((await container.read(tasksProvider.future)).single.title, 'مهمة');
+  });
+  test('reminder scheduling failure does not roll back saved tasks', () async {
+    final repo = MemoryRepository();
+    final scheduler = FakeScheduler()..allowed = false;
+    final now = DateTime(2026, 12, 8);
+    final container = ProviderContainer(overrides: [
+      taskRepositoryProvider.overrideWithValue(repo),
+      reminderSchedulerProvider.overrideWithValue(scheduler),
+      clockProvider.overrideWithValue(() => now),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(tasksProvider.future);
+    await container.read(tasksProvider.notifier).add('Read', reminderAt: now.add(const Duration(hours: 1)));
+    expect(repo.tasks.single.title, 'Read');
+    expect(container.read(tasksProvider).requireValue, hasLength(1));
+    expect(container.read(reminderWarningProvider), isTrue);
   });
   test('failed persistence preserves visible data', () async {
     final repo = MemoryRepository();

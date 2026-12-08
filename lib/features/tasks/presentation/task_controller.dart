@@ -74,9 +74,17 @@ class TaskController extends AsyncNotifier<List<Task>> {
       final next = List<Task>.unmodifiable(transform(previous));
       await ref.read(taskRepositoryProvider).save(next);
       state = AsyncData(next);
-      final result = await ReminderReconciliation(ref.read(reminderSchedulerProvider),
-        ref.read(clockProvider)).apply(previous, next);
-      ref.read(reminderWarningProvider.notifier).state = !result;
+      var remindersOk = true;
+      if (previous.any((task) => task.reminderAt != null) ||
+          next.any((task) => task.reminderAt != null)) {
+        try {
+          remindersOk = await ReminderReconciliation(ref.read(reminderSchedulerProvider),
+            ref.read(clockProvider)).apply(previous, next);
+        } catch (_) {
+          remindersOk = false;
+        }
+      }
+      ref.read(reminderWarningProvider.notifier).state = !remindersOk;
     } finally {
       _writing = false;
     }
