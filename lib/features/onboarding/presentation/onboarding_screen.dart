@@ -14,9 +14,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _index = 0;
   bool _saving = false;
   List<(IconData, String, String)> _slides(BuildContext context) => [
-    (Icons.checklist_rounded, context.yawmy.message14, context.yawmy.message15),
-    (Icons.timer_outlined, context.yawmy.message16, context.yawmy.message17),
-    (Icons.auto_graph_rounded, context.yawmy.message18, context.yawmy.message19),
+    (Icons.checklist_rounded, context.yawmy.onboardPlanTitle, context.yawmy.onboardPlanSubtitle),
+    (Icons.timer_outlined, context.yawmy.onboardFocusTitle, context.yawmy.onboardFocusSubtitle),
+    (Icons.auto_graph_rounded, context.yawmy.onboardProgressTitle, context.yawmy.onboardProgressSubtitle),
   ];
 
   Future<void> _finish() async {
@@ -27,7 +27,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.yawmy.message11)));
+          SnackBar(content: Text(context.yawmy.saveError)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -49,9 +49,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.center, children: [
               Row(children: [
-                Text(context.yawmy.message1, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                Text(context.yawmy.appName, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                 const Spacer(),
-                TextButton(onPressed: _saving ? null : _finish, child: Text(context.yawmy.message20)),
+                TextButton(onPressed: _saving ? null : _finish, child: Text(context.yawmy.skip)),
               ]),
               const SizedBox(height: 32),
               AnimatedSwitcher(duration: motion, child: Column(
@@ -82,9 +82,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   setState(() => _index++);
                 }
               }, style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
-                child: Text(_index == slides.length - 1 ? context.yawmy.message21 : context.yawmy.message22)),
+                child: Text(_index == slides.length - 1 ? context.yawmy.getStarted : context.yawmy.next)),
               if (_index > 0) TextButton(onPressed: _saving ? null : () => setState(() => _index--),
-                child: Text(context.yawmy.message23)),
+                child: Text(context.yawmy.back)),
             ],
           ),
         ),

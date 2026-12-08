@@ -5,7 +5,7 @@ import '../features/settings/domain/app_preferences.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/settings/presentation/preferences_controller.dart';
 import '../features/settings/presentation/settings_screen.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+
 import '../core/theme/yawmy_theme.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/focus/presentation/focus_screen.dart';
@@ -30,7 +30,7 @@ class YawmyApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       locale: english ? const Locale('en') : const Locale('ar', 'EG'),
       supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: english ? YawmyTheme.englishLight : YawmyTheme.light,
       darkTheme: english ? YawmyTheme.englishDark : YawmyTheme.dark,
       home: preferences.when(
@@ -61,12 +61,12 @@ class _AppShellState extends State<_AppShell> {
         onDestinationSelected: (index) => setState(() => _index = index),
         destinations: [
           NavigationDestination(icon: const Icon(Icons.today_outlined),
-            selectedIcon: const Icon(Icons.today_rounded), label: context.yawmy.message1),
+            selectedIcon: const Icon(Icons.today_rounded), label: context.yawmy.appName),
           NavigationDestination(icon: const Icon(Icons.timer_outlined),
-            selectedIcon: const Icon(Icons.timer_rounded), label: context.yawmy.message2),
+            selectedIcon: const Icon(Icons.timer_rounded), label: context.yawmy.focusTab),
           NavigationDestination(icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights_rounded), label: context.yawmy.message3),
-          NavigationDestination(icon: const Icon(Icons.settings_outlined), selectedIcon: const Icon(Icons.settings_rounded), label: context.yawmy.message4),
+            selectedIcon: const Icon(Icons.insights_rounded), label: context.yawmy.insightsTab),
+          NavigationDestination(icon: const Icon(Icons.settings_outlined), selectedIcon: const Icon(Icons.settings_rounded), label: context.yawmy.settingsTab),
         ],
       ),
     );
