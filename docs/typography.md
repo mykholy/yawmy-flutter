@@ -1,3 +1,3 @@
 # Typography
 
-Alexandria is the primary Arabic typeface (Latin fallback: Manrope). Both are OFL-licensed, pinned to the upstream Google Fonts revision in scripts/fetch-fonts.sh. The bootstrap script downloads the variable fonts and license notices at build time; the compiled application uses bundled local assets and never requests fonts at runtime. Run bash scripts/bootstrap.sh before Flutter commands.
+Alexandria and Manrope are OFL-licensed and pinned to an upstream revision. Build-time fonttools instantiates weights 400, 500, 600, 700 and 800 with explicit Flutter asset metadata. This addresses the thin English headlines observed in actual browser screenshots. All runtime fonts are bundled locally. Bootstrap requires Python 3 with venv and network access for pinned build dependencies; the app itself does not download fonts. Final visual review must compare the new captures.
