@@ -24,6 +24,7 @@ jobs:
       - run: bash scripts/bootstrap.sh
       - name: Stage reproducible platform source
         run: |
+          find android ios web -type f \( -name '*.xml' -o -name '*.storyboard' \) -exec sed -i 's/[[:blank:]]\+$//' {} +
           git add -- android ios web
           git diff --cached --name-only
           if git diff --cached --name-only | grep -Ei '(local\.properties|\.jks$|\.keystore$|\.p12$|\.mobileprovision$|key\.properties|Generated\.xcconfig|flutter_export_environment\.sh|(^|/)\.dart_tool/)'; then
