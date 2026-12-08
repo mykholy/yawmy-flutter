@@ -24,6 +24,10 @@ jobs:
         run: flutter analyze --fatal-infos --fatal-warnings
       - name: Tests
         run: flutter test --coverage
+      - name: Coverage reporter tests
+        run: python3 scripts/test_coverage_report.py
+      - name: Coverage report
+        run: python3 scripts/coverage-report.py coverage/lcov.info --json coverage/summary.json --markdown "$GITHUB_STEP_SUMMARY"
       - name: Web build
         run: flutter build web
       - uses: actions/upload-artifact@v4
@@ -33,7 +37,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: coverage/lcov.info
+          path: |
+            coverage/lcov.info
+            coverage/summary.json
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 35
