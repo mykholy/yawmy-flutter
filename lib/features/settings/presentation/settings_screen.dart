@@ -16,23 +16,23 @@ class SettingsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => Center(child: TextButton(
           onPressed: () => ref.invalidate(preferencesProvider),
-          child: Text(context.yawmy.message5))),
+          child: Text(context.yawmy.retry))),
         data: (preferences) => ListView(padding: const EdgeInsets.all(24), children: [
-          Text(context.yawmy.message4, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(context.yawmy.settingsTab, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text(context.yawmy.message6, style: theme.textTheme.bodyLarge),
+          Text(context.yawmy.settingsSubtitle, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 24),
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.yawmy.message7, style: theme.textTheme.titleLarge),
+              Text(context.yawmy.appearance, style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               for (final option in AppAppearance.values)
                 RadioListTile<AppAppearance>(
                   value: option, groupValue: preferences.appearance,
                   title: Text(switch (option) {
-                    AppAppearance.system => context.yawmy.message8,
-                    AppAppearance.light => context.yawmy.message9,
-                    AppAppearance.dark => context.yawmy.message10,
+                    AppAppearance.system => context.yawmy.systemAppearance,
+                    AppAppearance.light => context.yawmy.lightAppearance,
+                    AppAppearance.dark => context.yawmy.darkAppearance,
                   }),
                   onChanged: (value) async {
                     if (value == null) return;
@@ -41,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
                     } catch (_) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(context.yawmy.message11)));
+                          SnackBar(content: Text(context.yawmy.saveError)));
                       }
                     }
                   },
@@ -51,7 +51,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.yawmy.message81, style: theme.textTheme.titleLarge),
+              Text(context.yawmy.language, style: theme.textTheme.titleLarge),
               for (final option in AppLanguage.values)
                 RadioListTile<AppLanguage>(
                   value: option, groupValue: preferences.language,
@@ -62,7 +62,7 @@ class SettingsScreen extends ConsumerWidget {
                       await ref.read(preferencesProvider.notifier).savePreferences(language: value);
                     } catch (_) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.yawmy.message11)));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.yawmy.saveError)));
                       }
                     }
                   },
@@ -71,7 +71,7 @@ class SettingsScreen extends ConsumerWidget {
           ))),
           const SizedBox(height: 16),
           Card(child: ListTile(leading: const Icon(Icons.lock_outline),
-            title: Text(context.yawmy.message12), subtitle: Text(context.yawmy.message13))),
+            title: Text(context.yawmy.privacyTitle), subtitle: Text(context.yawmy.privacySubtitle))),
           const SizedBox(height: 16),
           const Center(child: Text('Yawmy · 0.1.0')),
         ]),

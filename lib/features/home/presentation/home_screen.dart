@@ -27,7 +27,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.yawmy.message11)),
+          SnackBar(content: Text(context.yawmy.saveError)),
         );
       }
     } finally {
@@ -78,7 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
                 icon: const Icon(Icons.add_rounded),
-                label: Text(context.yawmy.message28),
+                label: Text(context.yawmy.newTask),
               ),
             ),
           ),
@@ -93,9 +93,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               error: (_, __) => Center(child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(context.yawmy.message42),
+                  Text(context.yawmy.loadTasksError),
                   TextButton(onPressed: () => ref.invalidate(tasksProvider),
-                    child: Text(context.yawmy.message5)),
+                    child: Text(context.yawmy.retry)),
                 ],
               )),
               data: (tasks) {
@@ -115,9 +115,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Icon(Icons.check_rounded, color: YawmyTheme.forest),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(context.yawmy.message1, style: theme.textTheme.titleLarge
+                      Expanded(child: Text(context.yawmy.appName, style: theme.textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w800))),
-                      IconButton(tooltip: context.yawmy.message43, onPressed: () async {
+                      IconButton(tooltip: context.yawmy.chooseDay, onPressed: () async {
                         final picked = await showDatePicker(context: context,
                           initialDate: selected, firstDate: DateTime(2000),
                           lastDate: DateTime(2100));
@@ -125,14 +125,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       }, icon: const Icon(Icons.calendar_month_outlined)),
                     ]),
                     const SizedBox(height: 22),
-                    Text(context.yawmy.message44, style: theme.textTheme.headlineMedium
+                    Text(context.yawmy.homeHeadline, style: theme.textTheme.headlineMedium
                         ?.copyWith(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 6),
-                    Text(context.yawmy.message45, style: theme.textTheme.bodyLarge),
+                    Text(context.yawmy.homeSubtitle, style: theme.textTheme.bodyLarge),
                     const SizedBox(height: 18),
                     _ProgressCard(summary: summary),
                     const SizedBox(height: 24),
-                    Text(context.yawmy.message46, style: theme.textTheme.titleMedium
+                    Text(context.yawmy.yourWeek, style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
                     SizedBox(height: 76, child: ListView.separated(
@@ -176,9 +176,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     )),
                     const SizedBox(height: 18),
                     Row(children: [
-                      Expanded(child: Text(context.yawmy.message47, style: theme.textTheme.titleLarge
+                      Expanded(child: Text(context.yawmy.yourTasks, style: theme.textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w800))),
-                      FilterChip(label: Text(context.yawmy.message48), selected: _showCompleted,
+                      FilterChip(label: Text(context.yawmy.showCompleted), selected: _showCompleted,
                         onSelected: (v) => setState(() => _showCompleted = v)),
                     ]),
                     const SizedBox(height: 10),
@@ -187,7 +187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Column(children: [
                           Icon(Icons.inbox_outlined, size: 48, color: theme.colorScheme.primary),
                           const SizedBox(height: 12),
-                          Text(context.yawmy.message49),
+                          Text(context.yawmy.emptyTasks),
                         ])),
                     for (final task in visible)
                       Padding(
@@ -200,8 +200,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             await ref.read(tasksProvider.notifier).delete(task.id);
                             if (!mounted) return;
                             ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
-                              content: Text(this.context.yawmy.message50),
-                              action: SnackBarAction(label: this.context.yawmy.message51, onPressed: () {
+                              content: Text(this.context.yawmy.taskDeleted),
+                              action: SnackBarAction(label: this.context.yawmy.undo, onPressed: () {
                                 _perform(() => ref.read(tasksProvider.notifier).restore(task));
                               }),
                             ));
@@ -233,13 +233,13 @@ class _ProgressCard extends StatelessWidget {
       ),
       child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.yawmy.message52, style: TextStyle(color: YawmyTheme.lime)),
+          Text(context.yawmy.todayProgress, style: TextStyle(color: YawmyTheme.lime)),
           const SizedBox(height: 10),
           Text(context.yawmy.progress(summary.completed, summary.total),
             style: const TextStyle(color: Colors.white, fontSize: 22,
               fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
-          Text(context.yawmy.message53, style: TextStyle(color: Color(0xFFC5D9CD))),
+          Text(context.yawmy.progressSubtitle, style: TextStyle(color: Color(0xFFC5D9CD))),
         ])),
         const SizedBox(width: 16),
         TweenAnimationBuilder<double>(
@@ -289,16 +289,16 @@ class _TaskTile extends StatelessWidget {
           decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
         subtitle: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(categoryLabel(context, task.category)),
-          if (task.repeat != null) Icon(Icons.repeat_rounded, size: 16, semanticLabel: context.yawmy.message54),
+          if (task.repeat != null) Icon(Icons.repeat_rounded, size: 16, semanticLabel: context.yawmy.recurringTask),
           if (task.priority == TaskPriority.high)
-            Text(context.yawmy.message55, style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(context.yawmy.highPriority, style: TextStyle(fontWeight: FontWeight.w600)),
         ]),
         trailing: PopupMenuButton<String>(
           enabled: enabled,
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
           itemBuilder: (_) => [
-            PopupMenuItem(value: 'edit', child: Text(context.yawmy.message56)),
-            PopupMenuItem(value: 'delete', child: Text(context.yawmy.message57)),
+            PopupMenuItem(value: 'edit', child: Text(context.yawmy.edit)),
+            PopupMenuItem(value: 'delete', child: Text(context.yawmy.delete)),
           ],
         ),
       ),
