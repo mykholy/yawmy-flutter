@@ -15,8 +15,9 @@ const assert = require('node:assert/strict');
       completedAt: i === 2 ? now : null }));
     for (const language of ['arabic', 'english']) {
     for (const colorScheme of ['light', 'dark']) {
+    for (const viewport of [{width: 390, height: 844}, {width: 1024, height: 800}]) {
       const context = await browser.newContext({
-        viewport: { width: 390, height: 844 },
+        viewport,
         deviceScaleFactor: 2, colorScheme,
       });
       await context.addInitScript(({data, language}) => {
@@ -34,9 +35,27 @@ const assert = require('node:assert/strict');
       await page.locator('flt-glass-pane').waitFor({ state: 'attached', timeout: 90000 });
       await page.waitForFunction(() => document.querySelector('flt-glass-pane')?.shadowRoot?.querySelector('flt-scene-host, canvas') || document.querySelector('flt-scene-host, canvas'), undefined, { timeout: 90000 });
       await page.waitForTimeout(5000);
-      await page.screenshot({ path: 'screenshots/home-' + (language === 'english' ? 'en-' : '') + colorScheme + '.png' });
+      const wide = viewport.width >= 840;
+      const prefix = (language === 'english' ? 'en-' : '') + colorScheme + (wide ? '-tablet' : '');
+      const capture = async name => page.screenshot({path: 'screenshots/' + name + '-' + prefix + '.png'});
+      await capture('home');
+      // Enable Flutter's accessibility tree and use destination semantics rather than pixel coordinates.
+      const enable = page.locator('flt-semantics-placeholder');
+      if (await enable.count()) {
+        await enable.first().click({force: true, timeout: 5000});
+      }
+      const labels = language === 'english'
+        ? ['Focus', 'Insights', 'Settings'] : ['تركيز', 'إنجازاتي', 'الإعدادات'];
+      for (let i = 0; i < labels.length; i++) {
+        const destination = page.getByLabel(labels[i], {exact: true});
+        // Flutter exposes labels through its semantics DOM. Fail rather than capture the wrong screen.
+        await destination.first().click({timeout: 15000});
+        await page.waitForTimeout(650);
+        await capture(['focus', 'insights', 'settings'][i]);
+      }
       assert.deepEqual(errors, [], 'Flutter web must not throw browser errors');
       await context.close();
+    }
     }
     }
   } finally {
