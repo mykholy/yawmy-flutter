@@ -11,3 +11,9 @@ for pair in alexandria:Alexandria manrope:Manrope; do
   mv "assets/fonts/$family.ttf.tmp" "assets/fonts/$family.ttf"
   curl --fail --location --retry 3 "$base/$folder/OFL.txt" -o "assets/fonts/$family-OFL.txt"
 done
+
+# Instantiate pinned variable fonts so Flutter resolves requested weights
+# consistently across native and browser renderers.
+python3 -m venv .dart_tool/font-tools
+.dart_tool/font-tools/bin/python -m pip install --disable-pip-version-check fonttools==4.56.0
+.dart_tool/font-tools/bin/python scripts/instantiate-fonts.py
