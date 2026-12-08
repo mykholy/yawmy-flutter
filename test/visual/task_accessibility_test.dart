@@ -44,7 +44,9 @@ void main() {
       );
       expect(
         tester
-            .widget<PopupMenuButton<String>>(find.byType(PopupMenuButton<String>))
+            .widget<PopupMenuButton<String>>(
+              find.byType(PopupMenuButton<String>),
+            )
             .tooltip,
         copy.taskActions('Read'),
       );
