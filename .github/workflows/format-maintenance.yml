@@ -1,0 +1,46 @@
+name: Format maintenance branch
+on:
+  push:
+    branches: [chore/format-codebase]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: format-maintenance
+  cancel-in-progress: false
+jobs:
+  format:
+    if: github.repository == 'mykholy/yawmy-flutter' && github.ref == 'refs/heads/chore/format-codebase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/format-codebase
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+      - run: bash scripts/bootstrap.sh
+      - name: Format tracked Dart sources only
+        run: |
+          git ls-files -z -- 'lib/*.dart' 'test/*.dart' | xargs -0 dart format
+          git ls-files -z -- 'lib/*.dart' 'test/*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
+          git diff --check
+      - name: Verify formatted sources
+        run: |
+          flutter analyze --fatal-infos --fatal-warnings
+          flutter test
+      - name: Commit formatting on maintenance branch only
+        run: |
+          test "$(git branch --show-current)" = chore/format-codebase
+          git add -u -- lib test
+          if git diff --cached --quiet; then
+            echo 'Already formatted'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'style: format tracked Dart source and tests'
+          git push origin HEAD:refs/heads/chore/format-codebase
