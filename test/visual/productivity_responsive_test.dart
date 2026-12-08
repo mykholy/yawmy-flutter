@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yawmy/features/focus/data/active_focus_store.dart';
+import '../focus/active_focus_test.dart' show MemoryActiveFocusStore;
 import 'package:yawmy/core/theme/yawmy_theme.dart';
 import 'package:yawmy/features/focus/presentation/focus_screen.dart';
 import 'package:yawmy/features/insights/presentation/insights_screen.dart';
@@ -16,6 +18,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       Widget app(Widget screen) => ProviderScope(overrides: [
+        activeFocusStoreProvider.overrideWithValue(MemoryActiveFocusStore()),
         taskRepositoryProvider.overrideWithValue(MemoryRepository()),
       ], child: MaterialApp(
         locale: const Locale('ar', 'EG'),

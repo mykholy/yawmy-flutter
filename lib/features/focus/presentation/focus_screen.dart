@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/focus_record.dart';
+import '../data/active_focus_store.dart';
 import 'focus_history_controller.dart';
 import '../../../core/theme/yawmy_theme.dart';
 import '../domain/focus_session.dart';
@@ -19,6 +20,47 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   bool _break = false;
   FocusRecord? _unsaved;
   bool _saving = false;
+  bool _ready = false;
+  bool _changing = false;
+  bool _loadFailed = false;
+
+  Future<void> _restore() async {
+    try {
+      final saved = await ref.read(activeFocusStoreProvider).load();
+      if (!mounted) return;
+      setState(() {
+        if (saved != null) {
+          _session = saved;
+          _break = saved.duration.inMinutes == 5;
+        }
+        _ready = true;
+        _loadFailed = false;
+      });
+      _tick();
+    } catch (_) {
+      if (mounted) setState(() => _loadFailed = true);
+    }
+  }
+
+  Future<void> _change(FocusSession next) async {
+    if (!_ready || _changing || _unsaved != null) return;
+    setState(() => _changing = true);
+    try {
+      await ref.read(activeFocusStoreProvider).save(next);
+      if (mounted) {
+        setState(() {
+          _session = next;
+          _break = next.duration.inMinutes == 5;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')));
+      }
+    } finally {
+      if (mounted) setState(() => _changing = false);
+    }
+  }
 
   Future<void> _saveCompleted() async {
     final record = _unsaved;
@@ -26,6 +68,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     setState(() => _saving = true);
     try {
       await ref.read(focusHistoryProvider.notifier).record(record);
+      await ref.read(activeFocusStoreProvider).save(_session);
       if (mounted) setState(() => _unsaved = null);
     } catch (_) {
       // Retain the record for explicit retry rather than silently losing it.
@@ -37,21 +80,28 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   @override
   void initState() {
     super.initState();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && _session.deadline != null && !_session.isComplete(DateTime.now())) {
-        setState(() {});
-      } else if (mounted && _session.deadline != null) {
-        final end = _session.deadline;
-        setState(() {
-          if (!_break && end != null) {
-            _unsaved = FocusRecord(id: end.toUtc().microsecondsSinceEpoch.toString(),
-              completedAt: end, minutes: _session.duration.inMinutes);
-          }
-          _session = _session.pause(DateTime.now());
-        });
-        unawaited(_saveCompleted());
-      }
-    });
+    unawaited(_restore());
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  void _tick() {
+    if (!mounted || !_ready || _changing || _session.deadline == null) return;
+    final now = DateTime.now();
+    if (!_session.isComplete(now)) {
+      setState(() {});
+      return;
+    }
+    final end = _session.deadline;
+    if (!_break && end != null) {
+      setState(() {
+        _unsaved = FocusRecord(id: end.toUtc().microsecondsSinceEpoch.toString(),
+          completedAt: end, minutes: _session.duration.inMinutes);
+        _session = _session.pause(now);
+      });
+      unawaited(_saveCompleted());
+    } else {
+      unawaited(_change(_session.pause(now)));
+    }
   }
 
   @override
@@ -60,13 +110,15 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     super.dispose();
   }
 
-  void _mode(bool value) => setState(() {
-    _break = value;
-    _session = FocusSession.idle(Duration(minutes: value ? 5 : 25));
-  });
+  Future<void> _mode(bool value) => _change(FocusSession.idle(Duration(minutes: value ? 5 : 25)));
 
   @override
   Widget build(BuildContext context) {
+    if (!_ready) {
+      return Scaffold(body: Center(child: _loadFailed
+        ? TextButton(onPressed: _restore, child: const Text('حاول تاني'))
+        : const CircularProgressIndicator()));
+    }
     final now = DateTime.now();
     final seconds = (_session.remaining(now).inMilliseconds / 1000).ceil();
     final total = _session.duration.inSeconds;
@@ -92,7 +144,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 ButtonSegment(value: false, label: Text('تركيز')),
                 ButtonSegment(value: true, label: Text('استراحة')),
               ],
-              selected: {_break}, onSelectionChanged: running || _unsaved != null ? null : (values) => _mode(values.single),
+              selected: {_break}, onSelectionChanged: running || _unsaved != null || _changing ? null : (values) => _mode(values.single),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith((states) =>
                   states.contains(WidgetState.selected) ? YawmyTheme.lime : YawmyTheme.forest),
@@ -123,15 +175,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: YawmyTheme.lime,
                 foregroundColor: YawmyTheme.forest, minimumSize: const Size(0, 54)),
-              onPressed: _unsaved != null ? null : () => setState(() {
-                _session = complete ? _session.reset().start(now) :
-                    running ? _session.pause(now) : _session.start(now);
-              }),
+              onPressed: _unsaved != null || _changing ? null : () => _change(
+                complete ? _session.reset().start(now) : running ? _session.pause(now) : _session.start(now)),
               child: Text(running ? 'وقف مؤقت' : complete ? 'ابدأ تاني' : 'ابدأ التركيز')),
             const SizedBox(height: 12),
             if (_unsaved != null) TextButton(onPressed: _saving ? null : _saveCompleted,
               child: Text(_saving ? 'جاري حفظ الجلسة' : 'حاول حفظ الجلسة تاني', style: const TextStyle(color: Colors.white))),
-            TextButton(onPressed: _unsaved != null ? null : () => setState(() => _session = _session.reset()),
+            TextButton(onPressed: _unsaved != null || _changing ? null : () => _change(_session.reset()),
               child: const Text('إعادة ضبط', style: TextStyle(color: Colors.white))),
           ],
         ),
