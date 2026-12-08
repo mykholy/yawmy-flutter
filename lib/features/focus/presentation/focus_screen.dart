@@ -47,10 +47,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     setState(() => _changing = true);
     try {
       await ref.read(activeFocusStoreProvider).save(next);
-      if (mounted) setState(() {
-        _session = next;
-        _break = next.duration.inMinutes == 5;
-      });
+      if (mounted) {
+        setState(() {
+          _session = next;
+          _break = next.duration.inMinutes == 5;
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')));
