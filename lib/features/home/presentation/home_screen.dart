@@ -288,6 +288,7 @@ class _TaskTile extends StatelessWidget {
       ),
       child: ListTile(
         leading: Checkbox(value: task.isCompleted,
+          semanticLabel: task.isCompleted ? context.yawmy.reopenTask(task.title) : context.yawmy.completeTask(task.title),
           onChanged: enabled ? (_) => onToggle() : null),
         title: Text(task.title, style: TextStyle(fontWeight: FontWeight.w600,
           decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
@@ -299,6 +300,7 @@ class _TaskTile extends StatelessWidget {
             Text(context.yawmy.highPriority, style: TextStyle(fontWeight: FontWeight.w600)),
         ]),
         trailing: PopupMenuButton<String>(
+          tooltip: context.yawmy.taskActions(task.title),
           enabled: enabled,
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
           itemBuilder: (_) => [
