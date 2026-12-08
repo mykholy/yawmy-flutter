@@ -3,4 +3,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # Generate missing native runners without replacing authored Dart files.
 flutter create --project-name yawmy --org com.yawmy --platforms android,ios,web --no-pub .
+bash scripts/fetch-fonts.sh
 flutter pub get
