@@ -12,7 +12,7 @@ void main() {
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
     ], child: const YawmyApp()));
     await tester.pumpAndSettle();
-    expect(find.text('يومي'), findsOneWidget);
+    expect(find.text('يومك يبدأ هنا'), findsOneWidget);
     await tester.tap(find.text('مهمة جديدة'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), 'قراءة');
@@ -21,5 +21,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('قراءة'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.tap(find.text('تركيز'));
+    await tester.pumpAndSettle();
+    expect(find.text('25:00'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }
