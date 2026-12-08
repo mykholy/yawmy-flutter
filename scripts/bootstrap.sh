@@ -5,4 +5,5 @@ cd "$(dirname "$0")/.."
 flutter create --project-name yawmy --org com.yawmy --platforms android,ios,web --no-pub .
 bash scripts/fetch-fonts.sh
 python3 scripts/generate-brand-assets.py
+python3 scripts/configure-notifications.py
 flutter pub get
