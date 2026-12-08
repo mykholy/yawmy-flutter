@@ -9,9 +9,7 @@ import '../tasks/task_controller_test.dart' show MemoryRepository;
 
 void main() {
   for (final locale in [const Locale('ar', 'EG'), const Locale('en')]) {
-    testWidgets('task controls identify their target in ${locale.languageCode}', (
-      tester,
-    ) async {
+    testWidgets('task action labels in ${locale.languageCode}', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
