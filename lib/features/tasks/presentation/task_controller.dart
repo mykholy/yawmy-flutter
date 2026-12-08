@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import '../data/database_connection.dart';
+import '../data/task_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/local_task_repository.dart';
@@ -5,7 +9,13 @@ import '../domain/task.dart';
 import '../domain/task_repository.dart';
 
 final taskRepositoryProvider = Provider<TaskRepository>(
-  (ref) => LocalTaskRepository(SharedPreferencesAsync()),
+  (ref) {
+    final legacy = LocalTaskRepository(SharedPreferencesAsync());
+    if (kIsWeb) return legacy;
+    final database = TaskDatabase(openTaskDatabase());
+    ref.onDispose(() => unawaited(database.close()));
+    return SqliteTaskRepository(database, legacy);
+  },
 );
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final tasksProvider = AsyncNotifierProvider<TaskController, List<Task>>(
