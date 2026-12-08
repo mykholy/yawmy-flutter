@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/yawmy_theme.dart';
 import '../../settings/presentation/preferences_controller.dart';
@@ -12,10 +13,10 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _index = 0;
   bool _saving = false;
-  static const _slides = [
-    (Icons.checklist_rounded, 'يومك على مزاجك', 'رتب مهامك في مكان واحد، وابدأ باللي مهم.'),
-    (Icons.timer_outlined, 'ركز على اللي بتحبه', 'خصص وقت للتركيز ووقت للراحة، من غير ضغط.'),
-    (Icons.auto_graph_rounded, 'كل خطوة بتفرق', 'تابع إنجازاتك واحتفل بالتقدم، مهما كان بسيط.'),
+  List<(IconData, String, String)> _slides(BuildContext context) => [
+    (Icons.checklist_rounded, context.yawmy.message14, context.yawmy.message15),
+    (Icons.timer_outlined, context.yawmy.message16, context.yawmy.message17),
+    (Icons.auto_graph_rounded, context.yawmy.message18, context.yawmy.message19),
   ];
 
   Future<void> _finish() async {
@@ -26,7 +27,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')));
+          SnackBar(content: Text(context.yawmy.message11)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -37,7 +38,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final motion = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280);
-    final slide = _slides[_index];
+    final slides = _slides(context);
+    final slide = slides[_index];
     return Scaffold(body: SafeArea(child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 520),
       child: LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
@@ -47,9 +49,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.center, children: [
               Row(children: [
-                Text('يومي', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                Text(context.yawmy.message1, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                 const Spacer(),
-                TextButton(onPressed: _saving ? null : _finish, child: const Text('تخطي')),
+                TextButton(onPressed: _saving ? null : _finish, child: Text(context.yawmy.message20)),
               ]),
               const SizedBox(height: 32),
               AnimatedSwitcher(duration: motion, child: Column(
@@ -66,7 +68,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               )),
               const SizedBox(height: 32),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (var i = 0; i < _slides.length; i++)
+                for (var i = 0; i < slides.length; i++)
                   AnimatedContainer(duration: motion, width: i == _index ? 28 : 8, height: 8,
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(color: i == _index ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
@@ -74,15 +76,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ]),
               const SizedBox(height: 32),
               FilledButton(onPressed: _saving ? null : () {
-                if (_index == _slides.length - 1) {
+                if (_index == slides.length - 1) {
                   _finish();
                 } else {
                   setState(() => _index++);
                 }
               }, style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
-                child: Text(_index == _slides.length - 1 ? 'يلا نبدأ' : 'التالي')),
+                child: Text(_index == slides.length - 1 ? context.yawmy.message21 : context.yawmy.message22)),
               if (_index > 0) TextButton(onPressed: _saving ? null : () => setState(() => _index--),
-                child: const Text('السابق')),
+                child: Text(context.yawmy.message23)),
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/yawmy_theme.dart';
 import '../../tasks/domain/task.dart';
@@ -26,7 +27,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')),
+          SnackBar(content: Text(context.yawmy.message11)),
         );
       }
     } finally {
@@ -77,7 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('مهمة جديدة'),
+                label: Text(context.yawmy.message28),
               ),
             ),
           ),
@@ -92,9 +93,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               error: (_, __) => Center(child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('مش قادرين نقرأ المهام دلوقتي'),
+                  Text(context.yawmy.message42),
                   TextButton(onPressed: () => ref.invalidate(tasksProvider),
-                    child: const Text('حاول تاني')),
+                    child: Text(context.yawmy.message5)),
                 ],
               )),
               data: (tasks) {
@@ -111,12 +112,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         width: 46, height: 46,
                         decoration: BoxDecoration(color: YawmyTheme.lime,
                           borderRadius: BorderRadius.circular(16)),
-                        child: const Icon(Icons.check_rounded, color: YawmyTheme.forest),
+                        child: Icon(Icons.check_rounded, color: YawmyTheme.forest),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text('يومي', style: theme.textTheme.titleLarge
+                      Expanded(child: Text(context.yawmy.message1, style: theme.textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w800))),
-                      IconButton(tooltip: 'اختار يوم', onPressed: () async {
+                      IconButton(tooltip: context.yawmy.message43, onPressed: () async {
                         final picked = await showDatePicker(context: context,
                           initialDate: selected, firstDate: DateTime(2000),
                           lastDate: DateTime(2100));
@@ -124,14 +125,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       }, icon: const Icon(Icons.calendar_month_outlined)),
                     ]),
                     const SizedBox(height: 22),
-                    Text('يومك يبدأ هنا', style: theme.textTheme.headlineMedium
+                    Text(context.yawmy.message44, style: theme.textTheme.headlineMedium
                         ?.copyWith(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 6),
-                    Text('خطوة صغيرة كل يوم بتفرق.', style: theme.textTheme.bodyLarge),
+                    Text(context.yawmy.message45, style: theme.textTheme.bodyLarge),
                     const SizedBox(height: 18),
                     _ProgressCard(summary: summary),
                     const SizedBox(height: 24),
-                    Text('خطتك للأسبوع', style: theme.textTheme.titleMedium
+                    Text(context.yawmy.message46, style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
                     SizedBox(height: 76, child: ListView.separated(
@@ -175,9 +176,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     )),
                     const SizedBox(height: 18),
                     Row(children: [
-                      Expanded(child: Text('مهامك', style: theme.textTheme.titleLarge
+                      Expanded(child: Text(context.yawmy.message47, style: theme.textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w800))),
-                      FilterChip(label: const Text('المكتملة'), selected: _showCompleted,
+                      FilterChip(label: Text(context.yawmy.message48), selected: _showCompleted,
                         onSelected: (v) => setState(() => _showCompleted = v)),
                     ]),
                     const SizedBox(height: 10),
@@ -186,7 +187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Column(children: [
                           Icon(Icons.inbox_outlined, size: 48, color: theme.colorScheme.primary),
                           const SizedBox(height: 12),
-                          const Text('مفيش مهام هنا. نبدأ بخطوة؟'),
+                          Text(context.yawmy.message49),
                         ])),
                     for (final task in visible)
                       Padding(
@@ -199,8 +200,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             await ref.read(tasksProvider.notifier).delete(task.id);
                             if (!mounted) return;
                             ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
-                              content: const Text('اتحذفت المهمة'),
-                              action: SnackBarAction(label: 'تراجع', onPressed: () {
+                              content: Text(context.yawmy.message50),
+                              action: SnackBarAction(label: context.yawmy.message51, onPressed: () {
                                 _perform(() => ref.read(tasksProvider.notifier).restore(task));
                               }),
                             ));
@@ -232,13 +233,13 @@ class _ProgressCard extends StatelessWidget {
       ),
       child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('إنجاز اليوم', style: TextStyle(color: YawmyTheme.lime)),
+          Text(context.yawmy.message52, style: TextStyle(color: YawmyTheme.lime)),
           const SizedBox(height: 10),
-          Text('${summary.completed} من ${summary.total} مهام',
+          Text(context.yawmy.progress(summary.completed, summary.total),
             style: const TextStyle(color: Colors.white, fontSize: 22,
               fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
-          const Text('كل خطوة ليها قيمة', style: TextStyle(color: Color(0xFFC5D9CD))),
+          Text(context.yawmy.message53, style: TextStyle(color: Color(0xFFC5D9CD))),
         ])),
         const SizedBox(width: 16),
         TweenAnimationBuilder<double>(
@@ -287,17 +288,17 @@ class _TaskTile extends StatelessWidget {
         title: Text(task.title, style: TextStyle(fontWeight: FontWeight.w600,
           decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
         subtitle: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(categoryLabel(task.category)),
-          if (task.repeat != null) const Icon(Icons.repeat_rounded, size: 16, semanticLabel: 'مهمة متكررة'),
+          Text(categoryLabel(context, task.category)),
+          if (task.repeat != null) Icon(Icons.repeat_rounded, size: 16, semanticLabel: context.yawmy.message54),
           if (task.priority == TaskPriority.high)
-            const Text('أولوية عالية', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(context.yawmy.message55, style: TextStyle(fontWeight: FontWeight.w600)),
         ]),
         trailing: PopupMenuButton<String>(
           enabled: enabled,
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('تعديل')),
-            PopupMenuItem(value: 'delete', child: Text('حذف')),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'edit', child: Text(context.yawmy.message56)),
+            PopupMenuItem(value: 'delete', child: Text(context.yawmy.message57)),
           ],
         ),
       ),

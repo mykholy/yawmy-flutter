@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/yawmy_theme.dart';
 import '../../tasks/domain/task.dart';
@@ -29,7 +30,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => Center(child: TextButton(
-          onPressed: () => ref.invalidate(tasksProvider), child: const Text('حاول تاني'))),
+          onPressed: () => ref.invalidate(tasksProvider), child: Text(context.yawmy.message5))),
         data: (tasks) {
           final insights = WeeklyInsights(tasks, ref.watch(clockProvider)());
           final counts = insights.dailyCompletions;
@@ -39,24 +40,24 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           final duration = MediaQuery.disableAnimationsOf(context)
               ? Duration.zero : const Duration(milliseconds: 400);
           return ListView(padding: const EdgeInsets.all(24), children: [
-            Text('إنجازاتك', style: theme.textTheme.headlineMedium
+            Text(context.yawmy.message69, style: theme.textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('شوف كل خطوة عملتها الأسبوع ده', style: theme.textTheme.bodyLarge),
+            Text(context.yawmy.message70, style: theme.textTheme.bodyLarge),
             const SizedBox(height: 24),
             Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(
               color: YawmyTheme.forest, borderRadius: BorderRadius.circular(28)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('المهام اللي خلصتها', style: TextStyle(color: YawmyTheme.lime)),
+                Text(context.yawmy.message71, style: TextStyle(color: YawmyTheme.lime)),
                 const SizedBox(height: 8),
                 Text('${insights.completed}', style: const TextStyle(color: Colors.white,
                     fontSize: 42, fontWeight: FontWeight.w800)),
-                Text('إنجاز المهام المجدولة: ${(insights.scheduled.progress * 100).round()}%',
+                Text(context.yawmy.scheduled((insights.scheduled.progress * 100).round()),
                     style: const TextStyle(color: Colors.white)),
                 const SizedBox(height: 24),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   for (var i = 0; i < 7; i++)
-                    Expanded(child: Semantics(label: '${counts[i]} مهام مكتملة', child: Column(
+                    Expanded(child: Semantics(label: context.yawmy.completedCount(counts[i]), child: Column(
                       children: [
                         FittedBox(fit: BoxFit.scaleDown, child: Text('${counts[i]}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
                         const SizedBox(height: 6),
@@ -76,40 +77,40 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             focus.when(
               loading: () => const LinearProgressIndicator(),
               error: (_, __) => TextButton(onPressed: () => ref.invalidate(focusHistoryProvider),
-                child: const Text('حاول تحميل جلسات التركيز تاني')),
+                child: Text(context.yawmy.message72)),
               data: (records) => Card(child: ListTile(
                 leading: const Icon(Icons.timer_outlined),
-                title: const Text('تركيز الأسبوع'),
-                subtitle: Text('${weeklyFocusMinutes(records, ref.watch(clockProvider)())} دقيقة'),
+                title: Text(context.yawmy.message73),
+                subtitle: Text(context.yawmy.minutes(weeklyFocusMinutes(records, ref.watch(clockProvider)()))),
               )),
             ),
             const SizedBox(height: 28),
-            Text('كل المهام', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            Text(context.yawmy.message74, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             TextField(onChanged: (value) => setState(() => _query = value),
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'دور على مهمة')),
+              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.yawmy.message75)),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 4, children: [
-              FilterChip(label: const Text('عالية الأولوية'), selected: _priority != null,
+              FilterChip(label: Text(context.yawmy.message76), selected: _priority != null,
                 onSelected: (value) => setState(() => _priority = value ? TaskPriority.high : null)),
-              FilterChip(label: const Text('مكتملة'), selected: _completed == true,
+              FilterChip(label: Text(context.yawmy.message77), selected: _completed == true,
                 onSelected: (value) => setState(() => _completed = value ? true : null)),
-              FilterChip(label: const Text('لسه'), selected: _completed == false,
+              FilterChip(label: Text(context.yawmy.message78), selected: _completed == false,
                 onSelected: (value) => setState(() => _completed = value ? false : null)),
             ]),
             DropdownButtonFormField<String>(
-              value: _category ?? 'all', decoration: const InputDecoration(labelText: 'التصنيف'),
-              items: const [
-                DropdownMenuItem(value: 'all', child: Text('الكل')),
-                DropdownMenuItem(value: 'work', child: Text('الشغل')),
-                DropdownMenuItem(value: 'study', child: Text('الدراسة')),
-                DropdownMenuItem(value: 'health', child: Text('الصحة')),
-                DropdownMenuItem(value: 'personal', child: Text('شخصي')),
+              value: _category ?? 'all', decoration: InputDecoration(labelText: context.yawmy.message32),
+              items: [
+                DropdownMenuItem(value: 'all', child: Text(context.yawmy.message79)),
+                DropdownMenuItem(value: 'work', child: Text(context.yawmy.message24)),
+                DropdownMenuItem(value: 'study', child: Text(context.yawmy.message25)),
+                DropdownMenuItem(value: 'health', child: Text(context.yawmy.message26)),
+                DropdownMenuItem(value: 'personal', child: Text(context.yawmy.message27)),
               ],
               onChanged: (value) => setState(() => _category = value == 'all' ? null : value)),
             const SizedBox(height: 16),
             if (matches.isEmpty) const Center(child: Padding(padding: EdgeInsets.all(24),
-                child: Text('مفيش نتائج مطابقة'))),
+                child: Text(context.yawmy.message80))),
             for (final task in matches) Card(child: ListTile(
               leading: Icon(task.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked),
               title: Text(task.title),

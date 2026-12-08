@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/settings/domain/app_preferences.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
@@ -18,6 +19,7 @@ class YawmyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider);
     final appearance = preferences.valueOrNull?.appearance ?? AppAppearance.system;
+    final english = preferences.valueOrNull?.language == AppLanguage.english;
     return MaterialApp(
       themeMode: switch (appearance) {
         AppAppearance.system => ThemeMode.system,
@@ -26,15 +28,15 @@ class YawmyApp extends ConsumerWidget {
       },
       title: 'Yawmy',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('ar', 'EG'),
+      locale: english ? const Locale('en') : const Locale('ar', 'EG'),
       supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: YawmyTheme.light,
-      darkTheme: YawmyTheme.dark,
+      theme: english ? YawmyTheme.englishLight : YawmyTheme.light,
+      darkTheme: english ? YawmyTheme.englishDark : YawmyTheme.dark,
       home: preferences.when(
         loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (_, __) => Scaffold(body: Center(child: TextButton(
-          onPressed: () => ref.invalidate(preferencesProvider), child: const Text('حاول تاني')))),
+          onPressed: () => ref.invalidate(preferencesProvider), child: Text(english ? 'Try again' : 'حاول تاني')))),
         data: (value) => value.onboardingComplete ? const _AppShell() : const OnboardingScreen(),
       ),
     );
@@ -57,14 +59,14 @@ class _AppShellState extends State<_AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.today_outlined),
-            selectedIcon: Icon(Icons.today_rounded), label: 'يومي'),
-          NavigationDestination(icon: Icon(Icons.timer_outlined),
-            selectedIcon: Icon(Icons.timer_rounded), label: 'تركيز'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights_rounded), label: 'إنجازاتي'),
-          NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings_rounded), label: 'الإعدادات'),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.today_outlined),
+            selectedIcon: const Icon(Icons.today_rounded), label: context.yawmy.message1),
+          NavigationDestination(icon: const Icon(Icons.timer_outlined),
+            selectedIcon: const Icon(Icons.timer_rounded), label: context.yawmy.message2),
+          NavigationDestination(icon: const Icon(Icons.insights_outlined),
+            selectedIcon: const Icon(Icons.insights_rounded), label: context.yawmy.message3),
+          NavigationDestination(icon: const Icon(Icons.settings_outlined), selectedIcon: const Icon(Icons.settings_rounded), label: context.yawmy.message4),
         ],
       ),
     );

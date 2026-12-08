@@ -9,7 +9,10 @@ abstract final class YawmyTheme {
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  static ThemeData get englishLight => _build(Brightness.light, english: true);
+  static ThemeData get englishDark => _build(Brightness.dark, english: true);
+
+  static ThemeData _build(Brightness brightness, {bool english = false}) {
     final dark = brightness == Brightness.dark;
     final scheme = ColorScheme.fromSeed(
       seedColor: forest,
@@ -19,14 +22,14 @@ abstract final class YawmyTheme {
     );
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'Alexandria',
+      fontFamily: english ? 'Manrope' : 'Alexandria',
       fontFamilyFallback: const ['Manrope'],
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
         backgroundColor: scheme.surface,
         indicatorColor: dark ? const Color(0xFF304F43) : lime,
         labelTextStyle: WidgetStatePropertyAll(TextStyle(
-          fontFamily: 'Alexandria', fontSize: 11, fontWeight: FontWeight.w600,
+          fontFamily: english ? 'Manrope' : 'Alexandria', fontSize: 11, fontWeight: FontWeight.w600,
           color: scheme.onSurface,
         )),
       ),
