@@ -55,15 +55,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   for (var i = 0; i < 7; i++)
                     Expanded(child: Semantics(label: '${counts[i]} مهام مكتملة', child: Column(
                       children: [
-                        Text('${counts[i]}', style: const TextStyle(color: Colors.white)),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text('${counts[i]}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
                         const SizedBox(height: 6),
                         AnimatedContainer(duration: duration,
-                          width: 18, height: 5 + 78 * counts[i] / max,
+                          width: 14, height: 5 + 78 * counts[i] / max,
                           decoration: BoxDecoration(color: YawmyTheme.lime,
                               borderRadius: BorderRadius.circular(8))),
                         const SizedBox(height: 8),
-                        Text(MaterialLocalizations.of(context).narrowWeekdays[insights.dateAt(i).weekday % 7],
-                            style: const TextStyle(color: Colors.white)),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(MaterialLocalizations.of(context).narrowWeekdays[insights.dateAt(i).weekday % 7],
+                            style: const TextStyle(color: Colors.white))),
                       ],
                     ))),
                 ]),

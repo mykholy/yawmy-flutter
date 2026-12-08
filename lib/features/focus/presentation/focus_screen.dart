@@ -19,7 +19,11 @@ class _FocusScreenState extends State<FocusScreen> {
   void initState() {
     super.initState();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && _session.deadline != null) setState(() {});
+      if (mounted && _session.deadline != null && !_session.isComplete(DateTime.now())) {
+        setState(() {});
+      } else if (mounted && _session.deadline != null) {
+        setState(() => _session = _session.pause(DateTime.now()));
+      }
     });
   }
 
@@ -69,23 +73,26 @@ class _FocusScreenState extends State<FocusScreen> {
                   states.contains(WidgetState.selected) ? YawmyTheme.forest : Colors.white),
               ),
             )),
-            const SizedBox(height: 38),
-            Center(child: SizedBox.square(dimension: 224, child: Stack(
+            const SizedBox(height: 28),
+            Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 260), child: AspectRatio(aspectRatio: 1, child: Stack(
               alignment: Alignment.center,
               children: [
                 SizedBox.expand(child: CircularProgressIndicator(
                   value: seconds / total, strokeWidth: 9, strokeCap: StrokeCap.round,
                   color: YawmyTheme.lime, backgroundColor: const Color(0xFF426A5E))),
-                Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(time, textDirection: TextDirection.ltr,
-                    style: const TextStyle(color: Colors.white, fontSize: 48,
-                      fontWeight: FontWeight.w700)),
-                  Text(complete ? 'عاش! خلصت الجلسة' : 'دقيقة تركيز',
-                    style: const TextStyle(color: Color(0xFFC5D9CD))),
-                ]),
+                Padding(padding: const EdgeInsets.all(32), child: Column(
+                  mainAxisSize: MainAxisSize.min, children: [
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(time, textDirection: TextDirection.ltr,
+                      style: const TextStyle(color: Colors.white, fontSize: 48,
+                        fontWeight: FontWeight.w700, fontFamily: 'Manrope'))),
+                    const SizedBox(height: 8),
+                    Text(complete ? 'عاش! خلصت الجلسة' : 'دقيقة تركيز', textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFFC5D9CD))),
+                  ],
+                )),
               ],
-            ))),
-            const SizedBox(height: 36),
+            )))),
+            const SizedBox(height: 24),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: YawmyTheme.lime,
                 foregroundColor: YawmyTheme.forest, minimumSize: const Size(0, 54)),
