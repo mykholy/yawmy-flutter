@@ -1,3 +1,3 @@
 # Runtime capture matrix
 
-Actual Flutter web screenshots, not generated mockups: Arabic and English, light and dark, 390x844 compact and 1024x800 wide. The browser script navigates through the semantics tree and captures the dashboard, focus, insights and settings. A failed navigation fails the workflow rather than silently publishing mislabeled images. Review the artifact manually for clipping, hierarchy, contrast, RTL/LTR and wide navigation before release. Task editor and onboarding still require dedicated captures.
+The preview-only build flag YAWMY_VISUAL_PREVIEW permits deterministic initial tab selection via query parameter for actual Flutter web screenshots. Production builds ignore it. Captures cover 4 screens, 2 locales, 2 themes and 2 viewports (32 images). This checks rendering, not end-to-end navigation; navigation is covered by widget tests. Review images manually for visual acceptance. Onboarding and task editor require separate captures.

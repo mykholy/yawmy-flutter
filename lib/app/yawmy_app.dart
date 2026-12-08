@@ -50,7 +50,18 @@ class _AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<_AppShell> {
-  int _index = 0;
+  int _index = _initialIndex();
+
+  static int _initialIndex() {
+    if (!const bool.fromEnvironment('YAWMY_VISUAL_PREVIEW')) return 0;
+    final tab = Uri.base.queryParameters['previewTab'];
+    return switch (tab) {
+      'focus' => 1,
+      'insights' => 2,
+      'settings' => 3,
+      _ => 0,
+    };
+  }
 
   static const _icons = [
     Icons.today_outlined, Icons.timer_outlined,

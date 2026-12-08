@@ -13,6 +13,7 @@ class Task {
     this.category = 'personal',
     this.repeat,
     this.seriesId,
+    this.reminderAt,
   }) : title = title.trim() {
     if (id.trim().isEmpty || this.title.isEmpty || this.title.length > 120) {
       throw ArgumentError('Invalid task identity or title');
@@ -28,6 +29,7 @@ class Task {
   final String category;
   final RepeatFrequency? repeat;
   final String? seriesId;
+  final DateTime? reminderAt;
 
   bool get isCompleted => completedAt != null;
 
@@ -41,6 +43,7 @@ class Task {
     category: category,
     repeat: repeat,
     seriesId: seriesId,
+    reminderAt: reminderAt,
   );
 
   Map<String, Object?> toJson() => {
@@ -53,6 +56,7 @@ class Task {
     'category': category,
     'repeat': repeat?.name,
     'seriesId': seriesId,
+    'reminderAt': reminderAt?.toUtc().toIso8601String(),
   };
 
   factory Task.fromJson(Map<String, Object?> json) => Task(
@@ -65,6 +69,7 @@ class Task {
     category: json['category'] as String,
     repeat: json['repeat'] == null ? null : RepeatFrequency.values.byName(json['repeat'] as String),
     seriesId: json['seriesId'] as String?,
+    reminderAt: _date(json['reminderAt']),
   );
 
   static DateTime? _date(Object? value) =>
