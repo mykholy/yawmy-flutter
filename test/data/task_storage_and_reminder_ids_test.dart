@@ -12,28 +12,34 @@ void main() {
 
   setUp(() => prefs = FakeStringPreferences());
 
-  test('local task storage restores complete task data and immutable order', () async {
-    final repo = LocalTaskRepository(prefs);
-    expect(await repo.load(), isEmpty);
-    final tasks = [
-      Task(
-        id: 'first',
-        title: 'قراءة',
-        createdAt: now,
-        dueDate: now,
-        repeat: RepeatFrequency.daily,
-        reminderAt: now.add(const Duration(hours: 1)),
-        priority: TaskPriority.high,
-      ),
-      Task(id: 'second', title: 'Review', createdAt: now, completedAt: now),
-    ];
-    await repo.save(tasks);
-    final loaded = await LocalTaskRepository(prefs).load();
-    expect(loaded.map((task) => task.toJson()), tasks.map((task) => task.toJson()));
-    expect(() => loaded.clear(), throwsUnsupportedError);
-    await repo.save([]);
-    expect(await repo.load(), isEmpty);
-  });
+  test(
+    'local task storage restores complete task data and immutable order',
+    () async {
+      final repo = LocalTaskRepository(prefs);
+      expect(await repo.load(), isEmpty);
+      final tasks = [
+        Task(
+          id: 'first',
+          title: 'قراءة',
+          createdAt: now,
+          dueDate: now,
+          repeat: RepeatFrequency.daily,
+          reminderAt: now.add(const Duration(hours: 1)),
+          priority: TaskPriority.high,
+        ),
+        Task(id: 'second', title: 'Review', createdAt: now, completedAt: now),
+      ];
+      await repo.save(tasks);
+      final loaded = await LocalTaskRepository(prefs).load();
+      expect(
+        loaded.map((task) => task.toJson()),
+        tasks.map((task) => task.toJson()),
+      );
+      expect(() => loaded.clear(), throwsUnsupportedError);
+      await repo.save([]);
+      expect(await repo.load(), isEmpty);
+    },
+  );
 
   test('corrupt task storage is not silently overwritten', () async {
     prefs.values[LocalTaskRepository.key] = '{broken';
@@ -49,18 +55,21 @@ void main() {
     expect((await repo.load()).single.id, 'a');
   });
 
-  test('reminder identifiers are unique and durable across instances', () async {
-    final ids = ReminderIds(prefs);
-    expect(await ids.find('unknown'), isNull);
-    expect(await ids.knownTaskIds(), isEmpty);
-    final first = await ids.allocate('a');
-    final second = await ids.allocate('b');
-    expect(second, isNot(first));
-    final restored = ReminderIds(prefs);
-    expect(await restored.allocate('a'), first);
-    expect(await restored.find('b'), second);
-    expect(await restored.knownTaskIds(), {'a', 'b'});
-  });
+  test(
+    'reminder identifiers are unique and durable across instances',
+    () async {
+      final ids = ReminderIds(prefs);
+      expect(await ids.find('unknown'), isNull);
+      expect(await ids.knownTaskIds(), isEmpty);
+      final first = await ids.allocate('a');
+      final second = await ids.allocate('b');
+      expect(second, isNot(first));
+      final restored = ReminderIds(prefs);
+      expect(await restored.allocate('a'), first);
+      expect(await restored.find('b'), second);
+      expect(await restored.knownTaskIds(), {'a', 'b'});
+    },
+  );
 
   test('failed reminder ID allocation does not change persisted IDs', () async {
     final ids = ReminderIds(prefs);
