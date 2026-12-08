@@ -25,3 +25,9 @@ class ReminderCoordinator {
     return true;
   }
 }
+
+abstract interface class RecoverableReminderScheduler implements ReminderScheduler {
+  bool get supported;
+  Future<bool> permissionGranted();
+  Future<Set<String>> knownTaskIds();
+}
