@@ -10,7 +10,8 @@ import 'package:yawmy/features/settings/domain/app_preferences.dart';
 /// In-memory storage boundary; tests exercise the production JSON adapters.
 class FakeStringPreferences implements SharedPreferencesAsync {
   final Map<String, String> values = {};
-  bool failWrites = false;
+  final Set<String> writeFailures = {};
+  bool get failWrites => writeFailures.isNotEmpty;
 
   @override
   Future<String?> getString(String key) async => values[key];
@@ -72,7 +73,7 @@ void main() {
   test('failed settings write preserves previous value', () async {
     final repo = LocalPreferencesRepository(prefs);
     await repo.save(const AppPreferences(appearance: AppAppearance.light));
-    prefs.failWrites = true;
+    prefs.writeFailures.add(LocalPreferencesRepository.key);
     await expectLater(repo.save(const AppPreferences(appearance: AppAppearance.dark)), throwsStateError);
     expect((await repo.load()).appearance, AppAppearance.light);
   });
