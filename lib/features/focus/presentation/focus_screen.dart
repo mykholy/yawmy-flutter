@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/focus_record.dart';
 import '../data/active_focus_store.dart';
@@ -55,7 +56,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.yawmy.message11)));
       }
     } finally {
       if (mounted) setState(() => _changing = false);
@@ -116,7 +117,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   Widget build(BuildContext context) {
     if (!_ready) {
       return Scaffold(body: Center(child: _loadFailed
-        ? TextButton(onPressed: _restore, child: const Text('حاول تاني'))
+        ? TextButton(onPressed: _restore, child: Text(context.yawmy.message5))
         : const CircularProgressIndicator()));
     }
     final now = DateTime.now();
@@ -133,16 +134,16 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 24),
-            const Text('وقت التركيز', style: TextStyle(color: Colors.white,
+            Text(context.yawmy.message58, style: TextStyle(color: Colors.white,
               fontSize: 32, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            const Text('سيب المشتتات، وكل دقيقة بتفرق.',
+            Text(context.yawmy.message59,
               style: TextStyle(color: Color(0xFFC5D9CD), fontSize: 16)),
             const SizedBox(height: 32),
             Center(child: SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('تركيز')),
-                ButtonSegment(value: true, label: Text('استراحة')),
+              segments: [
+                ButtonSegment(value: false, label: Text(context.yawmy.message2)),
+                ButtonSegment(value: true, label: Text(context.yawmy.message60)),
               ],
               selected: {_break}, onSelectionChanged: running || _unsaved != null || _changing ? null : (values) => _mode(values.single),
               style: ButtonStyle(
@@ -165,7 +166,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                       style: const TextStyle(color: Colors.white, fontSize: 48,
                         fontWeight: FontWeight.w700, fontFamily: 'Manrope'))),
                     const SizedBox(height: 8),
-                    Text(complete ? 'عاش! خلصت الجلسة' : 'دقيقة تركيز', textAlign: TextAlign.center,
+                    Text(complete ? context.yawmy.message61 : context.yawmy.message62, textAlign: TextAlign.center,
                       style: const TextStyle(color: Color(0xFFC5D9CD))),
                   ],
                 )),
@@ -177,12 +178,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 foregroundColor: YawmyTheme.forest, minimumSize: const Size(0, 54)),
               onPressed: _unsaved != null || _changing ? null : () => _change(
                 complete ? _session.reset().start(now) : running ? _session.pause(now) : _session.start(now)),
-              child: Text(running ? 'وقف مؤقت' : complete ? 'ابدأ تاني' : 'ابدأ التركيز')),
+              child: Text(running ? context.yawmy.message63 : complete ? context.yawmy.message64 : context.yawmy.message65)),
             const SizedBox(height: 12),
             if (_unsaved != null) TextButton(onPressed: _saving ? null : _saveCompleted,
-              child: Text(_saving ? 'جاري حفظ الجلسة' : 'حاول حفظ الجلسة تاني', style: const TextStyle(color: Colors.white))),
+              child: Text(_saving ? context.yawmy.message66 : context.yawmy.message67, style: const TextStyle(color: Colors.white))),
             TextButton(onPressed: _unsaved != null || _changing ? null : () => _change(_session.reset()),
-              child: const Text('إعادة ضبط', style: TextStyle(color: Colors.white))),
+              child: Text(context.yawmy.message68, style: TextStyle(color: Colors.white))),
           ],
         ),
       ))),

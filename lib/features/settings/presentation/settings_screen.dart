@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/app_preferences.dart';
 import 'preferences_controller.dart';
@@ -15,23 +16,23 @@ class SettingsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => Center(child: TextButton(
           onPressed: () => ref.invalidate(preferencesProvider),
-          child: const Text('حاول تاني'))),
+          child: Text(context.yawmy.message5))),
         data: (preferences) => ListView(padding: const EdgeInsets.all(24), children: [
-          Text('الإعدادات', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(context.yawmy.message4, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text('خلي يومي على مزاجك', style: theme.textTheme.bodyLarge),
+          Text(context.yawmy.message6, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 24),
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('المظهر', style: theme.textTheme.titleLarge),
+              Text(context.yawmy.message7, style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               for (final option in AppAppearance.values)
                 RadioListTile<AppAppearance>(
                   value: option, groupValue: preferences.appearance,
                   title: Text(switch (option) {
-                    AppAppearance.system => 'حسب الجهاز',
-                    AppAppearance.light => 'فاتح',
-                    AppAppearance.dark => 'داكن',
+                    AppAppearance.system => context.yawmy.message8,
+                    AppAppearance.light => context.yawmy.message9,
+                    AppAppearance.dark => context.yawmy.message10,
                   }),
                   onChanged: (value) async {
                     if (value == null) return;
@@ -40,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
                     } catch (_) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('حصلت مشكلة في الحفظ، جرب تاني')));
+                          SnackBar(content: Text(context.yawmy.message11)));
                       }
                     }
                   },
@@ -48,8 +49,29 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ))),
           const SizedBox(height: 16),
-          const Card(child: ListTile(leading: Icon(Icons.lock_outline),
-            title: Text('خصوصيتك مهمة'), subtitle: Text('مهامك محفوظة على جهازك.'))),
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.yawmy.message81, style: theme.textTheme.titleLarge),
+              for (final option in AppLanguage.values)
+                RadioListTile<AppLanguage>(
+                  value: option, groupValue: preferences.language,
+                  title: Text(option == AppLanguage.arabic ? 'العربية' : 'English'),
+                  onChanged: (value) async {
+                    if (value == null) return;
+                    try {
+                      await ref.read(preferencesProvider.notifier).savePreferences(language: value);
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.yawmy.message11)));
+                      }
+                    }
+                  },
+                ),
+            ],
+          ))),
+          const SizedBox(height: 16),
+          Card(child: ListTile(leading: const Icon(Icons.lock_outline),
+            title: Text(context.yawmy.message12), subtitle: Text(context.yawmy.message13))),
           const SizedBox(height: 16),
           const Center(child: Text('Yawmy · 0.1.0')),
         ]),
