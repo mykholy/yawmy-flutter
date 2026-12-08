@@ -1,0 +1,17 @@
+{
+  "@@locale": "en",
+  "appName": "Yawmy",
+  "today": "Today",
+  "focus": "Focus",
+  "insights": "Insights",
+  "settings": "Settings",
+  "language": "Language",
+  "appearance": "Appearance",
+  "systemTheme": "System default",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "welcomeTitle": "Make today count.",
+  "welcomeDescription": "Plan your tasks, focus on what matters, and celebrate small wins.",
+  "getStarted": "Get started",
+  "saveError": "Something went wrong while saving. Try again."
+}

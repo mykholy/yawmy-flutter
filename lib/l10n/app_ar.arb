@@ -1,0 +1,17 @@
+{
+  "@@locale": "ar",
+  "appName": "يومي",
+  "today": "يومي",
+  "focus": "تركيز",
+  "insights": "إنجازاتي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "appearance": "المظهر",
+  "systemTheme": "حسب الجهاز",
+  "lightTheme": "فاتح",
+  "darkTheme": "داكن",
+  "welcomeTitle": "يومك يبدأ هنا",
+  "welcomeDescription": "رتب مهامك، وركز في اللي مهم، واحتفل بكل خطوة صغيرة.",
+  "getStarted": "يلا نبدأ",
+  "saveError": "حصلت مشكلة في الحفظ، جرب تاني"
+}
