@@ -4,10 +4,10 @@ import '../../../tasks/domain/task.dart';
 import '../../../tasks/domain/recurrence.dart';
 
 String categoryLabel(BuildContext context, String category) => switch (category) {
-  'work' => context.yawmy.message24,
-  'study' => context.yawmy.message25,
-  'health' => context.yawmy.message26,
-  _ => context.yawmy.message27,
+  'work' => context.yawmy.categoryWork,
+  'study' => context.yawmy.categoryStudy,
+  'health' => context.yawmy.categoryHealth,
+  _ => context.yawmy.categoryPersonal,
 };
 
 class TaskDraft {
@@ -61,25 +61,25 @@ class _TaskEditorState extends State<TaskEditor> {
         child: Column(mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.task == null ? context.yawmy.message28 : context.yawmy.message29,
+            Text(widget.task == null ? context.yawmy.newTask : context.yawmy.editTask,
               style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 16),
             TextFormField(controller: _title, autofocus: true,
-              maxLength: 120, decoration: InputDecoration(labelText: context.yawmy.message30),
-              validator: (value) => (value ?? '').trim().isEmpty ? context.yawmy.message31 : null),
+              maxLength: 120, decoration: InputDecoration(labelText: context.yawmy.taskName),
+              validator: (value) => (value ?? '').trim().isEmpty ? context.yawmy.taskNameRequired : null),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(isExpanded: true, value: _category,
-              decoration: InputDecoration(labelText: context.yawmy.message32),
+              decoration: InputDecoration(labelText: context.yawmy.category),
               items: ['personal', 'work', 'study', 'health'].map((category) =>
                 DropdownMenuItem(value: category, child: Text(categoryLabel(context, category)))).toList(),
               onChanged: (value) { if (value != null) setState(() => _category = value); }),
             const SizedBox(height: 12),
             DropdownButtonFormField<TaskPriority>(isExpanded: true, value: _priority,
-              decoration: InputDecoration(labelText: context.yawmy.message33),
+              decoration: InputDecoration(labelText: context.yawmy.priority),
               items: [
-                DropdownMenuItem(value: TaskPriority.low, child: Text(context.yawmy.message34)),
-                DropdownMenuItem(value: TaskPriority.normal, child: Text(context.yawmy.message35)),
-                DropdownMenuItem(value: TaskPriority.high, child: Text(context.yawmy.message36)),
+                DropdownMenuItem(value: TaskPriority.low, child: Text(context.yawmy.priorityLow)),
+                DropdownMenuItem(value: TaskPriority.normal, child: Text(context.yawmy.priorityNormal)),
+                DropdownMenuItem(value: TaskPriority.high, child: Text(context.yawmy.priorityHigh)),
               ],
               onChanged: (value) { if (value != null) setState(() => _priority = value); }),
             const SizedBox(height: 12),
@@ -92,11 +92,11 @@ class _TaskEditorState extends State<TaskEditor> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(isExpanded: true, 
               value: _repeat?.name ?? 'none',
-              decoration: InputDecoration(labelText: context.yawmy.message37),
+              decoration: InputDecoration(labelText: context.yawmy.repeat),
               items: [
-                DropdownMenuItem(value: 'none', child: Text(context.yawmy.message38)),
-                DropdownMenuItem(value: 'daily', child: Text(context.yawmy.message39)),
-                DropdownMenuItem(value: 'weekly', child: Text(context.yawmy.message40)),
+                DropdownMenuItem(value: 'none', child: Text(context.yawmy.repeatNone)),
+                DropdownMenuItem(value: 'daily', child: Text(context.yawmy.repeatDaily)),
+                DropdownMenuItem(value: 'weekly', child: Text(context.yawmy.repeatWeekly)),
               ],
               onChanged: (value) => setState(() => _repeat = value == null || value == 'none'
                 ? null : RepeatFrequency.values.byName(value)),
@@ -106,7 +106,7 @@ class _TaskEditorState extends State<TaskEditor> {
               if (_form.currentState?.validate() ?? false) {
                 Navigator.pop(context, TaskDraft(_title.text.trim(), _priority, _category, _date, _repeat));
               }
-            }, child: Text(context.yawmy.message41)),
+            }, child: Text(context.yawmy.saveTask)),
           ],
         ),
       ),

@@ -30,7 +30,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => Center(child: TextButton(
-          onPressed: () => ref.invalidate(tasksProvider), child: Text(context.yawmy.message5))),
+          onPressed: () => ref.invalidate(tasksProvider), child: Text(context.yawmy.retry))),
         data: (tasks) {
           final insights = WeeklyInsights(tasks, ref.watch(clockProvider)());
           final counts = insights.dailyCompletions;
@@ -40,15 +40,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           final duration = MediaQuery.disableAnimationsOf(context)
               ? Duration.zero : const Duration(milliseconds: 400);
           return ListView(padding: const EdgeInsets.all(24), children: [
-            Text(context.yawmy.message69, style: theme.textTheme.headlineMedium
+            Text(context.yawmy.insightsTitle, style: theme.textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text(context.yawmy.message70, style: theme.textTheme.bodyLarge),
+            Text(context.yawmy.insightsSubtitle, style: theme.textTheme.bodyLarge),
             const SizedBox(height: 24),
             Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(
               color: YawmyTheme.forest, borderRadius: BorderRadius.circular(28)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(context.yawmy.message71, style: TextStyle(color: YawmyTheme.lime)),
+                Text(context.yawmy.tasksCompleted, style: TextStyle(color: YawmyTheme.lime)),
                 const SizedBox(height: 8),
                 Text('${insights.completed}', style: const TextStyle(color: Colors.white,
                     fontSize: 42, fontWeight: FontWeight.w800)),
@@ -77,40 +77,40 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             focus.when(
               loading: () => const LinearProgressIndicator(),
               error: (_, __) => TextButton(onPressed: () => ref.invalidate(focusHistoryProvider),
-                child: Text(context.yawmy.message72)),
+                child: Text(context.yawmy.retryFocusHistory)),
               data: (records) => Card(child: ListTile(
                 leading: const Icon(Icons.timer_outlined),
-                title: Text(context.yawmy.message73),
+                title: Text(context.yawmy.weeklyFocus),
                 subtitle: Text(context.yawmy.minutes(weeklyFocusMinutes(records, ref.watch(clockProvider)()))),
               )),
             ),
             const SizedBox(height: 28),
-            Text(context.yawmy.message74, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            Text(context.yawmy.allTasks, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             TextField(onChanged: (value) => setState(() => _query = value),
-              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.yawmy.message75)),
+              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.yawmy.searchTasks)),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 4, children: [
-              FilterChip(label: Text(context.yawmy.message76), selected: _priority != null,
+              FilterChip(label: Text(context.yawmy.highPriorityFilter), selected: _priority != null,
                 onSelected: (value) => setState(() => _priority = value ? TaskPriority.high : null)),
-              FilterChip(label: Text(context.yawmy.message77), selected: _completed == true,
+              FilterChip(label: Text(context.yawmy.completedFilter), selected: _completed == true,
                 onSelected: (value) => setState(() => _completed = value ? true : null)),
-              FilterChip(label: Text(context.yawmy.message78), selected: _completed == false,
+              FilterChip(label: Text(context.yawmy.pendingFilter), selected: _completed == false,
                 onSelected: (value) => setState(() => _completed = value ? false : null)),
             ]),
             DropdownButtonFormField<String>(
-              value: _category ?? 'all', decoration: InputDecoration(labelText: context.yawmy.message32),
+              value: _category ?? 'all', decoration: InputDecoration(labelText: context.yawmy.category),
               items: [
-                DropdownMenuItem(value: 'all', child: Text(context.yawmy.message79)),
-                DropdownMenuItem(value: 'work', child: Text(context.yawmy.message24)),
-                DropdownMenuItem(value: 'study', child: Text(context.yawmy.message25)),
-                DropdownMenuItem(value: 'health', child: Text(context.yawmy.message26)),
-                DropdownMenuItem(value: 'personal', child: Text(context.yawmy.message27)),
+                DropdownMenuItem(value: 'all', child: Text(context.yawmy.all)),
+                DropdownMenuItem(value: 'work', child: Text(context.yawmy.categoryWork)),
+                DropdownMenuItem(value: 'study', child: Text(context.yawmy.categoryStudy)),
+                DropdownMenuItem(value: 'health', child: Text(context.yawmy.categoryHealth)),
+                DropdownMenuItem(value: 'personal', child: Text(context.yawmy.categoryPersonal)),
               ],
               onChanged: (value) => setState(() => _category = value == 'all' ? null : value)),
             const SizedBox(height: 16),
             if (matches.isEmpty) Center(child: Padding(padding: const EdgeInsets.all(24),
-                child: Text(context.yawmy.message80))),
+                child: Text(context.yawmy.noResults))),
             for (final task in matches) Card(child: ListTile(
               leading: Icon(task.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked),
               title: Text(task.title),
