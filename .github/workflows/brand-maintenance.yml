@@ -1,0 +1,31 @@
+name: Sync generated brand assets
+on:
+  push:
+    branches: [build/sync-brand-assets]
+permissions:
+  contents: write
+concurrency:
+  group: sync-brand-assets
+  cancel-in-progress: false
+jobs:
+  assets:
+    if: github.repository == 'mykholy/yawmy-flutter' && github.ref == 'refs/heads/build/sync-brand-assets'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: build/sync-brand-assets
+      - name: Generate deterministic icons
+        run: python3 scripts/generate-brand-assets.py
+      - name: Stage only branded PNG files
+        run: |
+          git add -- assets/branding/yawmy-mark.png android/app/src/main/res/mipmap-*/ic_launcher.png ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png ios/Runner/Assets.xcassets/LaunchImage.imageset/*.png web/favicon.png web/icons/*.png
+          git diff --cached --name-only
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git branch --show-current)" = build/sync-brand-assets
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'build: sync deterministic launcher and splash image assets'
+          git push origin HEAD:refs/heads/build/sync-brand-assets
