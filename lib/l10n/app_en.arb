@@ -121,5 +121,29 @@
   "reminderHint": "Delivery may be delayed by device settings.",
   "reminderUnsupported": "Reminders are available on Android and iOS.",
   "reminderFuture": "Choose a future reminder time.",
-  "reminderFailed": "Task saved, but the reminder could not be updated. Check notification permissions."
+  "reminderFailed": "Task saved, but the reminder could not be updated. Check notification permissions.",
+  "completeTask": "Complete {title}",
+  "reopenTask": "Reopen {title}",
+  "taskActions": "Actions for {title}",
+  "@completeTask": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@reopenTask": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@taskActions": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -8,6 +8,8 @@ import 'focus_history_controller.dart';
 import '../../../core/theme/yawmy_theme.dart';
 import '../domain/focus_session.dart';
 
+final focusClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 class FocusScreen extends ConsumerStatefulWidget {
   const FocusScreen({super.key});
 
@@ -24,6 +26,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   bool _ready = false;
   bool _changing = false;
   bool _loadFailed = false;
+
+  DateTime _now() => ref.read(focusClockProvider)();
 
   Future<void> _restore() async {
     try {
@@ -47,7 +51,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     if (!_ready || _changing || _unsaved != null) return;
     // A user action can arrive between the deadline and the periodic tick.
     // Settle an expired work session before permitting it to be overwritten.
-    final now = DateTime.now();
+    final now = _now();
     if (!_break && _session.deadline != null && _session.isComplete(now)) {
       _tick();
       return;
@@ -96,7 +100,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
   void _tick() {
     if (!mounted || !_ready || _changing || _session.deadline == null) return;
-    final now = DateTime.now();
+    final now = _now();
     if (!_session.isComplete(now)) {
       setState(() {});
       return;
@@ -141,7 +145,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         ),
       );
     }
-    final now = DateTime.now();
+    final now = _now();
     final seconds = (_session.remaining(now).inMilliseconds / 1000).ceil();
     final total = _session.duration.inSeconds;
     final time =
@@ -271,10 +275,10 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                           ? null
                           : () => _change(
                             complete
-                                ? _session.reset().start(DateTime.now())
+                                ? _session.reset().start(_now())
                                 : running
-                                ? _session.pause(DateTime.now())
-                                : _session.start(DateTime.now()),
+                                ? _session.pause(_now())
+                                : _session.start(_now()),
                           ),
                   child: Text(
                     running

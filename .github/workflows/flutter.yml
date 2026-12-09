@@ -72,4 +72,3 @@ jobs:
         with:
           name: yawmy-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 14

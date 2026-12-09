@@ -66,6 +66,15 @@ class _AppShell extends StatefulWidget {
 
 class _AppShellState extends State<_AppShell> {
   int _index = _initialIndex();
+  // Focus restores persisted deadlines even before the user opens that tab.
+  late final Set<int> _visited = {_index, 1};
+
+  static const _screens = <Widget>[
+    HomeScreen(),
+    FocusScreen(),
+    InsightsScreen(),
+    SettingsScreen(),
+  ];
 
   static int _initialIndex() {
     if (!const bool.fromEnvironment('YAWMY_VISUAL_PREVIEW')) return 0;
@@ -93,7 +102,10 @@ class _AppShellState extends State<_AppShell> {
 
   void _select(int index) {
     if (index == _index) return;
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _visited.add(index);
+    });
   }
 
   @override
@@ -127,10 +139,9 @@ class _AppShellState extends State<_AppShell> {
                         color: YawmyTheme.forest,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: YawmyTheme.lime,
-                        size: 30,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.asset('assets/branding/yawmy-mark.png'),
                       ),
                     ),
                   ),
@@ -151,11 +162,16 @@ class _AppShellState extends State<_AppShell> {
             key: const ValueKey('application-content'),
             child: IndexedStack(
               index: _index,
-              children: const [
-                HomeScreen(),
-                FocusScreen(),
-                InsightsScreen(),
-                SettingsScreen(),
+              children: [
+                for (var i = 0; i < _screens.length; i++)
+                  TickerMode(
+                    key: ValueKey(i),
+                    enabled: i == _index,
+                    child:
+                        _visited.contains(i)
+                            ? _screens[i]
+                            : const SizedBox.shrink(),
+                  ),
               ],
             ),
           ),
