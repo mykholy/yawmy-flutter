@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yawmy/features/home/presentation/widgets/task_editor.dart';
 import 'package:yawmy/l10n/yawmy_strings.dart';
+import 'package:yawmy/features/tasks/domain/task.dart';
 
 void main() {
   for (final locale in [const Locale('en'), const Locale('ar', 'EG')]) {
@@ -60,6 +61,12 @@ void main() {
       expect(attempts, 0);
       await tester.ensureVisible(find.byType(TextFormField));
       await tester.enterText(find.byType(TextFormField), '  Read  ');
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, copy.categoryWork));
+      await tester.tap(find.widgetWithText(ChoiceChip, copy.categoryWork));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, copy.priorityHigh));
+      await tester.tap(find.widgetWithText(ChoiceChip, copy.priorityHigh));
+      await tester.pumpAndSettle();
       await submit();
       expect(find.text(copy.taskDraftSaveFailed), findsOneWidget);
       expect(
@@ -70,6 +77,8 @@ void main() {
       await submit();
       expect(find.byType(TaskEditor), findsNothing);
       expect(saved?.title, 'Read');
+      expect(saved?.category, 'work');
+      expect(saved?.priority, TaskPriority.high);
       expect(attempts, 2);
       expect(tester.takeException(), isNull);
     });

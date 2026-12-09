@@ -71,7 +71,10 @@ class _TaskEditorState extends State<TaskEditor> {
     super.initState();
     _title = TextEditingController(text: widget.task?.title ?? '');
     _priority = widget.task?.priority ?? TaskPriority.normal;
-    _category = widget.task?.category ?? 'personal';
+    final category = widget.task?.category;
+    _category = const ['personal', 'work', 'study', 'health'].contains(category)
+        ? category!
+        : 'personal';
     _date = widget.task?.dueDate ?? widget.date;
     _repeat = widget.task?.repeat;
     final reminder = widget.task?.reminderAt;
@@ -220,59 +223,29 @@ class _TaskEditorState extends State<TaskEditor> {
                 },
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                isExpanded: true,
+              _TaskChoiceGroup<String>(
+                label: context.yawmy.category,
                 value: _category,
-                decoration: InputDecoration(
-                  labelText: context.yawmy.category,
-                  prefixIcon: const Icon(Icons.category_outlined),
-                ),
-                items:
-                    ['personal', 'work', 'study', 'health']
-                        .map(
-                          (category) => DropdownMenuItem(
-                            value: category,
-                            child: Text(categoryLabel(context, category)),
-                          ),
-                        )
-                        .toList(),
-                onChanged:
-                    _saving
-                        ? null
-                        : (value) {
-                          if (value != null) setState(() => _category = value);
-                        },
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<TaskPriority>(
-                isExpanded: true,
-                value: _priority,
-                decoration: InputDecoration(
-                  labelText: context.yawmy.priority,
-                  prefixIcon: const Icon(Icons.flag_outlined),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: TaskPriority.low,
-                    child: Text(context.yawmy.priorityLow),
-                  ),
-                  DropdownMenuItem(
-                    value: TaskPriority.normal,
-                    child: Text(context.yawmy.priorityNormal),
-                  ),
-                  DropdownMenuItem(
-                    value: TaskPriority.high,
-                    child: Text(context.yawmy.priorityHigh),
-                  ),
+                choices: [
+                  ('personal', context.yawmy.categoryPersonal, Icons.person_outline_rounded),
+                  ('work', context.yawmy.categoryWork, Icons.work_outline_rounded),
+                  ('study', context.yawmy.categoryStudy, Icons.menu_book_rounded),
+                  ('health', context.yawmy.categoryHealth, Icons.favorite_border_rounded),
                 ],
-                onChanged:
-                    _saving
-                        ? null
-                        : (value) {
-                          if (value != null) setState(() => _priority = value);
-                        },
+                onChanged: _saving ? null : (value) => setState(() => _category = value),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
+              _TaskChoiceGroup<TaskPriority>(
+                label: context.yawmy.priority,
+                value: _priority,
+                choices: [
+                  (TaskPriority.low, context.yawmy.priorityLow, Icons.keyboard_arrow_down_rounded),
+                  (TaskPriority.normal, context.yawmy.priorityNormal, Icons.horizontal_rule_rounded),
+                  (TaskPriority.high, context.yawmy.priorityHigh, Icons.priority_high_rounded),
+                ],
+                onChanged: _saving ? null : (value) => setState(() => _priority = value),
+              ),
+              const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed:
                     _saving
@@ -428,6 +401,54 @@ class _TaskEditorState extends State<TaskEditor> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TaskChoiceGroup<T> extends StatelessWidget {
+  const _TaskChoiceGroup({
+    required this.label,
+    required this.value,
+    required this.choices,
+    required this.onChanged,
+  });
+
+  final String label;
+  final T value;
+  final List<(T, String, IconData)> choices;
+  final ValueChanged<T>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      container: true,
+      label: label,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (item, title, icon) in choices)
+                ChoiceChip(
+                  selected: value == item,
+                  label: Text(title),
+                  avatar: Icon(icon, size: 18),
+                  showCheckmark: true,
+                  selectedColor: scheme.secondaryContainer,
+                  onSelected: onChanged == null ? null : (selected) {
+                    if (selected) onChanged!(item);
+                  },
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
