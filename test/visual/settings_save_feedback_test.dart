@@ -26,7 +26,9 @@ class _DelayedPreferences implements PreferencesRepository {
 }
 
 void main() {
-  testWidgets('settings disables concurrent save and retries failed write', (tester) async {
+  testWidgets('settings disables concurrent save and retries failed write', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

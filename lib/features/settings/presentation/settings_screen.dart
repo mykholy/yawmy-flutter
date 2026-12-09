@@ -19,15 +19,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await ref.read(preferencesProvider.notifier).savePreferences(
-        appearance: appearance,
-        language: language,
-      );
+      await ref
+          .read(preferencesProvider.notifier)
+          .savePreferences(appearance: appearance, language: language);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.yawmy.saveError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.yawmy.saveError)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -90,9 +89,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 value: option,
                                 groupValue: preferences.appearance,
                                 secondary: Icon(switch (option) {
-                                  AppAppearance.system => Icons.devices_outlined,
-                                  AppAppearance.light => Icons.light_mode_outlined,
-                                  AppAppearance.dark => Icons.dark_mode_outlined,
+                                  AppAppearance.system =>
+                                    Icons.devices_outlined,
+                                  AppAppearance.light =>
+                                    Icons.light_mode_outlined,
+                                  AppAppearance.dark =>
+                                    Icons.dark_mode_outlined,
                                 }),
                                 title: Text(switch (option) {
                                   AppAppearance.system =>
@@ -102,9 +104,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   AppAppearance.dark =>
                                     context.yawmy.darkAppearance,
                                 }),
-                                onChanged: _saving ? null : (value) {
-                                  if (value != null) _save(appearance: value);
-                                },
+                                onChanged:
+                                    _saving
+                                        ? null
+                                        : (value) {
+                                          if (value != null)
+                                            _save(appearance: value);
+                                        },
                               ),
                           ],
                         ),
@@ -131,9 +137,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       ? 'العربية'
                                       : 'English',
                                 ),
-                                onChanged: _saving ? null : (value) {
-                                  if (value != null) _save(language: value);
-                                },
+                                onChanged:
+                                    _saving
+                                        ? null
+                                        : (value) {
+                                          if (value != null)
+                                            _save(language: value);
+                                        },
                               ),
                           ],
                         ),
