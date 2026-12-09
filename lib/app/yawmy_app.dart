@@ -167,9 +167,10 @@ class _AppShellState extends State<_AppShell> {
                   TickerMode(
                     key: ValueKey(i),
                     enabled: i == _index,
-                    child: _visited.contains(i)
-                        ? _screens[i]
-                        : const SizedBox.shrink(),
+                    child:
+                        _visited.contains(i)
+                            ? _screens[i]
+                            : const SizedBox.shrink(),
                   ),
               ],
             ),
