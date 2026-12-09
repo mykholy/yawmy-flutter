@@ -73,17 +73,22 @@ void main() {
       expect(find.byType(SettingsScreen, skipOffstage: false), findsNothing);
       await tester.tap(find.text(copy.insightsTab));
       await tester.pumpAndSettle();
+      final insights = find.byType(InsightsScreen);
+      final scrollable = find.descendant(
+        of: insights,
+        matching: find.byType(Scrollable),
+      ).first;
       await tester.scrollUntilVisible(
         find.byType(TextField),
         100,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: scrollable,
       );
       await tester.enterText(find.byType(TextField), 'missing task');
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text(copy.noResults),
         100,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: scrollable,
       );
       expect(find.text(copy.noResults), findsOneWidget);
       await tester.tap(find.text(copy.settingsTab));
@@ -94,19 +99,26 @@ void main() {
       await tester.scrollUntilVisible(
         find.byType(TextField),
         -100,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: scrollable,
       );
       final field = tester.widget<EditableText>(find.byType(EditableText));
       expect(field.controller.text, 'missing task');
       await tester.enterText(find.byType(TextField), 'Review');
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Review'),
-        100,
-        scrollable: find.byType(Scrollable).first,
+      final review = find.descendant(
+        of: insights,
+        matching: find.text('Review'),
       );
-      expect(find.text('Review'), findsOneWidget);
-      expect(find.text('Read'), findsNothing);
+      await tester.scrollUntilVisible(
+        review,
+        100,
+        scrollable: scrollable,
+      );
+      expect(review, findsOneWidget);
+      expect(
+        find.descendant(of: insights, matching: find.text('Read')),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });
