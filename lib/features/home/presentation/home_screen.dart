@@ -413,8 +413,12 @@ class _ProgressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: YawmyTheme.forest,
-        borderRadius: BorderRadius.circular(28),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF24594B), YawmyTheme.forest],
+        ),
+        borderRadius: BorderRadius.circular(32),
       ),
       child: Row(
         children: [
@@ -509,10 +513,11 @@ class _TaskTile extends StatelessWidget {
             task.isCompleted
                 ? theme.colorScheme.secondaryContainer
                 : theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: ListTile(
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 4, 8, 4),
         leading: Checkbox(
           value: task.isCompleted,
           semanticLabel:
@@ -533,7 +538,15 @@ class _TaskTile extends StatelessWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(categoryLabel(context, task.category)),
+            _TaskTag(
+              icon: switch (task.category) {
+                'work' => Icons.work_outline_rounded,
+                'study' => Icons.menu_book_rounded,
+                'health' => Icons.favorite_border_rounded,
+                _ => Icons.person_outline_rounded,
+              },
+              label: categoryLabel(context, task.category),
+            ),
             if (task.reminderAt != null)
               Icon(
                 Icons.notifications_outlined,
@@ -547,24 +560,89 @@ class _TaskTile extends StatelessWidget {
                 semanticLabel: context.yawmy.recurringTask,
               ),
             if (task.priority == TaskPriority.high)
-              Text(
-                context.yawmy.highPriority,
-                style: TextStyle(fontWeight: FontWeight.w600),
+              _TaskTag(
+                icon: Icons.flag_rounded,
+                label: context.yawmy.highPriority,
+                urgent: true,
               ),
           ],
         ),
         trailing: PopupMenuButton<String>(
+          icon: const Icon(Icons.more_horiz_rounded),
           tooltip: context.yawmy.taskActions(task.title),
           enabled: enabled,
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
           itemBuilder:
               (_) => [
-                PopupMenuItem(value: 'edit', child: Text(context.yawmy.edit)),
+                PopupMenuItem(
+                  value: 'edit',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.edit_outlined),
+                    title: Text(context.yawmy.edit),
+                  ),
+                ),
                 PopupMenuItem(
                   value: 'delete',
-                  child: Text(context.yawmy.delete),
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.delete_outline_rounded,
+                      color: theme.colorScheme.error,
+                    ),
+                    title: Text(
+                      context.yawmy.delete,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ),
                 ),
               ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TaskTag extends StatelessWidget {
+  const _TaskTag({
+    required this.icon,
+    required this.label,
+    this.urgent = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool urgent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final foreground =
+        urgent ? scheme.onErrorContainer : scheme.onSecondaryContainer;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: urgent ? scheme.errorContainer : scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Wrap(
+          spacing: 5,
+          runSpacing: 3,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Icon(icon, color: foreground, size: 14),
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );

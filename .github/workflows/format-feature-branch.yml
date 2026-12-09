@@ -1,0 +1,32 @@
+name: Canonical formatting maintenance
+on:
+  push:
+    branches: [test/premium-form-visual-matrix]
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.repository == 'mykholy/yawmy-flutter' && github.ref == 'refs/heads/test/premium-form-visual-matrix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test/premium-form-visual-matrix
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+      - run: bash scripts/bootstrap.sh
+      - name: Format tracked source
+        run: |
+          git ls-files -z -- 'lib/*.dart' 'test/*.dart' | xargs -0 dart format
+          git diff --check -- lib test
+          git add -u -- lib test
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git branch --show-current)" = test/premium-form-visual-matrix
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'style: apply pinned official Dart formatter'
+          git push origin HEAD:refs/heads/test/premium-form-visual-matrix
