@@ -20,7 +20,9 @@ import '../tasks/task_controller_test.dart' show MemoryRepository;
 
 void main() {
   for (final language in AppLanguage.values) {
-    testWidgets('lazy tabs preserve search in ${language.name}', (tester) async {
+    testWidgets('lazy tabs preserve search in ${language.name}', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -66,18 +68,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.byType(FocusScreen, skipOffstage: false),
-        findsOneWidget,
-      );
-      expect(
-        find.byType(InsightsScreen, skipOffstage: false),
-        findsNothing,
-      );
-      expect(
-        find.byType(SettingsScreen, skipOffstage: false),
-        findsNothing,
-      );
+      expect(find.byType(FocusScreen, skipOffstage: false), findsOneWidget);
+      expect(find.byType(InsightsScreen, skipOffstage: false), findsNothing);
+      expect(find.byType(SettingsScreen, skipOffstage: false), findsNothing);
       await tester.tap(find.text(copy.insightsTab));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
