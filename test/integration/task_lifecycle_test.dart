@@ -77,7 +77,8 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(
           find.byWidgetPredicate(
-            (widget) => widget is PopupMenuItem<String> && widget.value == value,
+            (widget) =>
+                widget is PopupMenuItem<String> && widget.value == value,
           ),
         );
         await tester.pumpAndSettle();
