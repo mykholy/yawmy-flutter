@@ -41,6 +41,8 @@ class TaskEditor extends StatefulWidget {
 
 class _TaskEditorState extends State<TaskEditor> {
   final _form = GlobalKey<FormState>();
+  final _titleField = GlobalKey<FormFieldState<String>>();
+  final _titleFocus = FocusNode();
   late final TextEditingController _title;
   late TaskPriority _priority;
   late String _category;
@@ -79,6 +81,7 @@ class _TaskEditorState extends State<TaskEditor> {
 
   @override
   void dispose() {
+    _titleFocus.dispose();
     _title.dispose();
     super.dispose();
   }
@@ -93,7 +96,16 @@ class _TaskEditorState extends State<TaskEditor> {
           _supportsReminder && at != null && !at.isAfter(DateTime.now());
     });
     final valid = _form.currentState?.validate() ?? false;
-    if (!valid || _invalidReminder) return;
+    if (!valid) {
+      _titleFocus.requestFocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final fieldContext = _titleField.currentContext;
+        if (!mounted || fieldContext == null) return;
+        Scrollable.ensureVisible(fieldContext, alignment: 0.1);
+      });
+      return;
+    }
+    if (_invalidReminder) return;
     final draft = TaskDraft(
       _title.text.trim(),
       _priority,
@@ -183,6 +195,8 @@ class _TaskEditorState extends State<TaskEditor> {
               ),
               const SizedBox(height: 16),
               TextFormField(
+                key: _titleField,
+                focusNode: _titleFocus,
                 controller: _title,
                 autofocus: true,
                 enabled: !_saving,

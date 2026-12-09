@@ -33,8 +33,9 @@ void main() {
                                 date: DateTime(2026, 12, 20),
                                 onSave: (draft) async {
                                   attempts++;
-                                  if (attempts == 1)
+                                  if (attempts == 1) {
                                     throw StateError('offline write');
+                                  }
                                   saved = draft;
                                 },
                               ),
