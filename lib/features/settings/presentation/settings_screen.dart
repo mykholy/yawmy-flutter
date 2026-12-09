@@ -6,10 +6,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/app_preferences.dart';
 import 'preferences_controller.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _saving = false;
+
+  Future<void> _save({AppAppearance? appearance, AppLanguage? language}) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(preferencesProvider.notifier)
+          .savePreferences(appearance: appearance, language: language);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.yawmy.saveError)));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final state = ref.watch(preferencesProvider);
     return SafeArea(
@@ -44,6 +69,10 @@ class SettingsScreen extends ConsumerWidget {
                       style: theme.textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 24),
+                    if (_saving) ...[
+                      const LinearProgressIndicator(minHeight: 3),
+                      const SizedBox(height: 12),
+                    ],
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -59,6 +88,14 @@ class SettingsScreen extends ConsumerWidget {
                               RadioListTile<AppAppearance>(
                                 value: option,
                                 groupValue: preferences.appearance,
+                                secondary: Icon(switch (option) {
+                                  AppAppearance.system =>
+                                    Icons.devices_outlined,
+                                  AppAppearance.light =>
+                                    Icons.light_mode_outlined,
+                                  AppAppearance.dark =>
+                                    Icons.dark_mode_outlined,
+                                }),
                                 title: Text(switch (option) {
                                   AppAppearance.system =>
                                     context.yawmy.systemAppearance,
@@ -67,26 +104,13 @@ class SettingsScreen extends ConsumerWidget {
                                   AppAppearance.dark =>
                                     context.yawmy.darkAppearance,
                                 }),
-                                onChanged: (value) async {
-                                  if (value == null) return;
-                                  try {
-                                    await ref
-                                        .read(preferencesProvider.notifier)
-                                        .savePreferences(appearance: value);
-                                  } catch (_) {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            context.yawmy.saveError,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  }
-                                },
+                                onChanged:
+                                    _saving
+                                        ? null
+                                        : (value) {
+                                          if (value != null)
+                                            _save(appearance: value);
+                                        },
                               ),
                           ],
                         ),
@@ -107,31 +131,19 @@ class SettingsScreen extends ConsumerWidget {
                               RadioListTile<AppLanguage>(
                                 value: option,
                                 groupValue: preferences.language,
+                                secondary: const Icon(Icons.translate_rounded),
                                 title: Text(
                                   option == AppLanguage.arabic
                                       ? 'العربية'
                                       : 'English',
                                 ),
-                                onChanged: (value) async {
-                                  if (value == null) return;
-                                  try {
-                                    await ref
-                                        .read(preferencesProvider.notifier)
-                                        .savePreferences(language: value);
-                                  } catch (_) {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            context.yawmy.saveError,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  }
-                                },
+                                onChanged:
+                                    _saving
+                                        ? null
+                                        : (value) {
+                                          if (value != null)
+                                            _save(language: value);
+                                        },
                               ),
                           ],
                         ),
