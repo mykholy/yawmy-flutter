@@ -7,6 +7,8 @@ import '../features/settings/presentation/preferences_controller.dart';
 import '../features/settings/presentation/settings_screen.dart';
 
 import '../core/theme/yawmy_theme.dart';
+import '../core/widgets/status_panel.dart';
+import '../core/widgets/loading_skeleton.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/focus/presentation/focus_screen.dart';
 
@@ -37,14 +39,27 @@ class YawmyApp extends ConsumerWidget {
       home: preferences.when(
         loading:
             () => const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
+              body: SafeArea(
+                child: LoadingSkeleton(layout: SkeletonLayout.settings),
+              ),
             ),
         error:
             (_, __) => Scaffold(
-              body: Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(preferencesProvider),
-                  child: Text(english ? 'Try again' : 'حاول تاني'),
+              body: SafeArea(
+                child: Builder(
+                  builder:
+                      (context) => Center(
+                        child: SingleChildScrollView(
+                          child: StatusPanel(
+                            icon: Icons.cloud_off_outlined,
+                            title: context.yawmy.loadDataError,
+                            description: context.yawmy.loadDataHint,
+                            actionLabel: context.yawmy.retry,
+                            onAction: () => ref.invalidate(preferencesProvider),
+                            isError: true,
+                          ),
+                        ),
+                      ),
                 ),
               ),
             ),

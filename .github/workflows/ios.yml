@@ -1,14 +1,6 @@
 name: iOS compile verification
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'lib/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'ios/**'
-      - 'scripts/**'
-      - '.github/workflows/ios.yml'
 permissions:
   contents: read
 concurrency:

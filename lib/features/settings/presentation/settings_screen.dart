@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/status_panel.dart';
+import '../../../core/widgets/loading_skeleton.dart';
 import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/app_preferences.dart';
@@ -15,13 +17,16 @@ class SettingsScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: state.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading:
+                () => const LoadingSkeleton(layout: SkeletonLayout.settings),
             error:
-                (_, __) => Center(
-                  child: TextButton(
-                    onPressed: () => ref.invalidate(preferencesProvider),
-                    child: Text(context.yawmy.retry),
-                  ),
+                (_, __) => StatusPanel(
+                  icon: Icons.cloud_off_outlined,
+                  title: context.yawmy.loadDataError,
+                  description: context.yawmy.loadDataHint,
+                  actionLabel: context.yawmy.retry,
+                  onAction: () => ref.invalidate(preferencesProvider),
+                  isError: true,
                 ),
             data:
                 (preferences) => ListView(

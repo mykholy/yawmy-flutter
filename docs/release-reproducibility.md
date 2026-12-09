@@ -1,3 +1,3 @@
 # Release reproducibility
 
-The dependency lock and platform runners are committed. Standard CI enforces the official Dart formatter. Build evidence records the resolved lock and Flutter version. The macOS workflow attempts unsigned iOS compilation without signing credentials. Previous macOS jobs were cancelled, so no iOS compile or physical-device claim is made. Verify the new tracked platform baseline on macOS before release.
+The pinned SDK, committed dependency lock, tracked platform runners and strict formatting gate are retained. CI publishes dependency and SDK evidence. iOS unsigned compilation is available via manual workflow dispatch on GitHub Actions because previous macOS PR jobs were repeatedly cancelled without a compilation result. A successful iOS build is still a release acceptance requirement for iOS; no iOS production or device verification is claimed. Android and web checks remain mandatory for their preview releases.

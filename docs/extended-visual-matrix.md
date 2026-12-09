@@ -1,0 +1,3 @@
+# Extended visual review
+
+The visual-only Flutter build captures 56 actual runtime images: dashboard, focus, insights, settings, task editor, required-title validation and onboarding, in two languages, two brightness modes and two viewport sizes. Editor and validation use the real HomeScreen modal and TaskEditor validation flow; compile-time preview flag guards deterministic entry and validation. Production builds ignore preview query parameters. The onboarding case seeds onboardingComplete=false. Inspect captures manually to confirm the expected state. Save-failure behavior is covered separately by the widget tests; this matrix does not emulate storage failures or claim physical-device acceptance.

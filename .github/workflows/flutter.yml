@@ -20,7 +20,7 @@ jobs:
           channel: stable
           cache: true
       - run: bash scripts/bootstrap.sh
-      - name: Record resolved build dependencies
+      - name: Record build dependencies
         run: |
           mkdir -p release-evidence
           cp pubspec.lock release-evidence/pubspec.lock
