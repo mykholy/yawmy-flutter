@@ -81,7 +81,16 @@ abstract final class YawmyTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         side: BorderSide(color: scheme.outlineVariant),
         selectedColor: scheme.secondaryContainer,
-        labelStyle: TextStyle(color: scheme.onSurface),
+        labelStyle: TextStyle(
+          fontFamily: english ? 'Manrope' : 'Alexandria',
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          height: 1.65,
+          color: scheme.onSurface,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+        materialTapTargetSize: MaterialTapTargetSize.padded,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
