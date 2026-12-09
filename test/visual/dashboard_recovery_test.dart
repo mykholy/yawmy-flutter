@@ -29,9 +29,7 @@ void main() {
     final repository = _RetryRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          taskRepositoryProvider.overrideWithValue(repository),
-        ],
+        overrides: [taskRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
           locale: const Locale('en'),
           supportedLocales: const [Locale('en'), Locale('ar', 'EG')],
