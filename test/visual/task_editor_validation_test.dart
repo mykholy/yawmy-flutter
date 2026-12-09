@@ -22,21 +22,25 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(
             body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showModalBottomSheet<TaskDraft>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (_) => TaskEditor(
-                    date: DateTime(2026, 12, 20),
-                    onSave: (draft) async {
-                      attempts++;
-                      if (attempts == 1) throw StateError('offline write');
-                      saved = draft;
-                    },
+              builder:
+                  (context) => TextButton(
+                    onPressed:
+                        () => showModalBottomSheet<TaskDraft>(
+                          context: context,
+                          isScrollControlled: true,
+                          builder:
+                              (_) => TaskEditor(
+                                date: DateTime(2026, 12, 20),
+                                onSave: (draft) async {
+                                  attempts++;
+                                  if (attempts == 1)
+                                    throw StateError('offline write');
+                                  saved = draft;
+                                },
+                              ),
+                        ),
+                    child: const Text('Open editor'),
                   ),
-                ),
-                child: const Text('Open editor'),
-              ),
             ),
           ),
         ),

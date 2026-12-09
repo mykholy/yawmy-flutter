@@ -51,24 +51,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       showDragHandle: true,
       isDismissible: false,
       enableDrag: false,
-      builder: (_) => TaskEditor(
-        date: date,
-        task: task,
-        onSave: (draft) => task == null
-            ? controller.add(draft.title, priority: draft.priority,
-                category: draft.category, dueDate: draft.date,
-                repeat: draft.repeat, reminderAt: draft.reminderAt)
-            : controller.edit(Task(id: task.id, title: draft.title,
-                createdAt: task.createdAt, completedAt: task.completedAt,
-                priority: draft.priority, category: draft.category,
-                dueDate: draft.date, repeat: draft.repeat,
-                seriesId: task.seriesId, reminderAt: draft.reminderAt)),
-      ),
+      builder:
+          (_) => TaskEditor(
+            date: date,
+            task: task,
+            onSave:
+                (draft) =>
+                    task == null
+                        ? controller.add(
+                          draft.title,
+                          priority: draft.priority,
+                          category: draft.category,
+                          dueDate: draft.date,
+                          repeat: draft.repeat,
+                          reminderAt: draft.reminderAt,
+                        )
+                        : controller.edit(
+                          Task(
+                            id: task.id,
+                            title: draft.title,
+                            createdAt: task.createdAt,
+                            completedAt: task.completedAt,
+                            priority: draft.priority,
+                            category: draft.category,
+                            dueDate: draft.date,
+                            repeat: draft.repeat,
+                            seriesId: task.seriesId,
+                            reminderAt: draft.reminderAt,
+                          ),
+                        ),
+          ),
     );
     if (saved != null && mounted && ref.read(reminderWarningProvider)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.yawmy.reminderFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.yawmy.reminderFailed)));
     }
   }
 
