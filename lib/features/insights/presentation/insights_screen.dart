@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/loading_skeleton.dart';
 import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/yawmy_theme.dart';
@@ -30,7 +31,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: state.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading:
+                () => const LoadingSkeleton(layout: SkeletonLayout.insights),
             error:
                 (_, __) => Center(
                   child: TextButton(
