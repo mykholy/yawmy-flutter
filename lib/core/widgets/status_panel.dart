@@ -37,13 +37,19 @@ class StatusPanel extends StatelessWidget {
                   width: 68,
                   height: 68,
                   decoration: BoxDecoration(
-                    color: isError ? scheme.errorContainer : scheme.secondaryContainer,
+                    color:
+                        isError
+                            ? scheme.errorContainer
+                            : scheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Icon(
                     icon,
                     size: 32,
-                    color: isError ? scheme.onErrorContainer : scheme.onSecondaryContainer,
+                    color:
+                        isError
+                            ? scheme.onErrorContainer
+                            : scheme.onSecondaryContainer,
                   ),
                 ),
                 const SizedBox(height: 16),
