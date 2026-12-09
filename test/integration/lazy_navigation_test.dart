@@ -106,13 +106,16 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Review');
       await tester.pumpAndSettle();
       final review = find.descendant(
-        of: insights,
+        of: find.descendant(of: insights, matching: find.byType(ListTile)),
         matching: find.text('Review'),
       );
       await tester.scrollUntilVisible(review, 100, scrollable: scrollable);
       expect(review, findsOneWidget);
       expect(
-        find.descendant(of: insights, matching: find.text('Read')),
+        find.descendant(
+          of: find.descendant(of: insights, matching: find.byType(ListTile)),
+          matching: find.text('Read'),
+        ),
         findsNothing,
       );
       expect(tester.takeException(), isNull);
