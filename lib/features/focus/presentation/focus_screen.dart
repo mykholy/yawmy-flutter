@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/organic_artwork.dart';
 import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/focus_record.dart';
@@ -218,6 +219,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
+                          const Positioned.fill(
+                            child: RepaintBoundary(child: CustomPaint(painter: OrganicCurvesPainter(variant: 1))),
+                          ),
                           SizedBox.expand(
                             child: CircularProgressIndicator(
                               value: seconds / total,

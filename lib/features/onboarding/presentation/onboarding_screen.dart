@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/organic_artwork.dart';
 import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/yawmy_theme.dart';
 import '../../settings/presentation/preferences_controller.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -105,22 +105,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           const SizedBox(height: 32),
                           AnimatedSwitcher(
                             duration: motion,
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, animation) => FadeTransition(
+                              opacity: animation,
+                              child: ScaleTransition(
+                                scale: Tween<double>(begin: 0.96, end: 1).animate(animation),
+                                child: child,
+                              ),
+                            ),
                             child: Column(
                               key: ValueKey(_index),
                               children: [
-                                Container(
-                                  width: 188,
-                                  height: 188,
-                                  decoration: BoxDecoration(
-                                    color: YawmyTheme.forest,
-                                    borderRadius: BorderRadius.circular(56),
-                                  ),
-                                  child: Icon(
-                                    slide.$1,
-                                    size: 90,
-                                    color: YawmyTheme.lime,
-                                  ),
-                                ),
+                                OrganicArtwork(icon: slide.$1, variant: _index),
                                 const SizedBox(height: 32),
                                 Text(
                                   slide.$2,
