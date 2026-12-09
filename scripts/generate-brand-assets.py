@@ -17,12 +17,27 @@ def distance_segment(x, y, ax, ay, bx, by):
 def pixel(x, y):
     forest = (18, 61, 51)
     lime = (221, 245, 173)
-    if math.hypot(x - 512, y - 512) <= 310:
-        if min(distance_segment(x, y, 356, 516, 464, 624), distance_segment(x, y, 464, 624, 672, 392)) <= 39:
-            return forest
+    ivory = (248, 249, 245)
+    # Sunrise arc, checkmark, and flowing horizon. Coordinates in 1024px space.
+    radius2 = (x - 512)**2 + (y - 530)**2
+    if y < 558 and 176**2 <= radius2 <= 232**2:
         return lime
-    if math.hypot(x - 760, y - 270) <= 45:
-        return (248, 249, 245)
+    if 415 <= x <= 650 and 420 <= y <= 620:
+        if min(distance_segment(x, y, 441, 518, 492, 569),
+               distance_segment(x, y, 492, 569, 604, 456)) <= 26:
+            return ivory
+    if y < 475:
+        for ax, ay, bx, by in ((512, 211, 512, 262), (305, 283, 342, 320),
+                               (719, 283, 682, 320), (198, 463, 253, 463),
+                               (771, 463, 826, 463)):
+            if distance_segment(x, y, ax, ay, bx, by) <= 22:
+                return lime
+    if 182 <= x <= 842 and 550 <= y <= 790:
+        t = (x - 182) / 660
+        center = 680 - 62 * math.sin(2 * math.pi * t)
+        width = 37 * math.sin(math.pi * t)**0.35
+        if abs(y - center) <= width:
+            return lime
     return forest
 
 def write_icon(path, size):
@@ -38,6 +53,7 @@ def write_icon(path, size):
 
 for density, size in (("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)):
     write_icon(f"android/app/src/main/res/mipmap-{density}/ic_launcher.png",size)
+write_icon("assets/branding/yawmy-mark.png",192)
 write_icon("web/favicon.png",32)
 for name, size in (("Icon-192.png",192),("Icon-512.png",512),("Icon-maskable-192.png",192),("Icon-maskable-512.png",512)):
     write_icon(f"web/icons/{name}",size)

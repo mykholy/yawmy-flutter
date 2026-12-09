@@ -66,7 +66,8 @@ class _AppShell extends StatefulWidget {
 
 class _AppShellState extends State<_AppShell> {
   int _index = _initialIndex();
-  late final Set<int> _visited = {_index};
+  // Focus restores persisted deadlines even before the user opens that tab.
+  late final Set<int> _visited = {_index, 1};
 
   static const _screens = <Widget>[
     HomeScreen(),
@@ -138,10 +139,9 @@ class _AppShellState extends State<_AppShell> {
                         color: YawmyTheme.forest,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: YawmyTheme.lime,
-                        size: 30,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.asset('assets/branding/yawmy-mark.png'),
                       ),
                     ),
                   ),
