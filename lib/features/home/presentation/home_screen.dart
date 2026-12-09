@@ -24,9 +24,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     if (const bool.fromEnvironment('YAWMY_VISUAL_PREVIEW') &&
-        const ['editor', 'validation'].contains(
-          Uri.base.queryParameters['previewTab'],
-        )) {
+        const [
+          'editor',
+          'validation',
+        ].contains(Uri.base.queryParameters['previewTab'])) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         try {
           await ref.read(tasksProvider.future);
