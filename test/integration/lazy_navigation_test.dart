@@ -105,15 +105,8 @@ void main() {
       expect(field.controller.text, 'missing task');
       await tester.enterText(find.byType(TextField), 'Review');
       await tester.pumpAndSettle();
-      final review = find.descendant(
-        of: insights,
-        matching: find.text('Review'),
-      );
-      await tester.scrollUntilVisible(
-        review,
-        100,
-        scrollable: scrollable,
-      );
+      final review = find.descendant(of: insights, matching: find.text('Review'));
+      await tester.scrollUntilVisible(review, 100, scrollable: scrollable);
       expect(review, findsOneWidget);
       expect(
         find.descendant(of: insights, matching: find.text('Read')),
