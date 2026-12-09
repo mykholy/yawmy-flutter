@@ -81,7 +81,7 @@ class _LoadingSkeletonState extends State<LoadingSkeleton>
             animation: _controller,
             child: content,
             builder: (context, child) {
-              if (MediaQuery.disableAnimationsOf(context)) return child!;
+              if (MediaQuery.disableAnimationsOf(context) || !TickerMode.of(context)) return child!;
               final shift = -2 + 4 * _controller.value;
               return ShaderMask(
                 blendMode: BlendMode.srcATop,

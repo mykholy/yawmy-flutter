@@ -127,10 +127,9 @@ class _AppShellState extends State<_AppShell> {
                         color: YawmyTheme.forest,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: YawmyTheme.lime,
-                        size: 30,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.asset('assets/branding/yawmy-mark.png'),
                       ),
                     ),
                   ),

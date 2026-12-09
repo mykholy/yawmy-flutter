@@ -80,6 +80,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         children: [
                           Row(
                             children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(
+                                  'assets/branding/yawmy-mark.png',
+                                  width: 44,
+                                  height: 44,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
                               Text(
                                 context.yawmy.appName,
                                 style: theme.textTheme.titleLarge?.copyWith(

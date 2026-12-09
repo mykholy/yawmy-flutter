@@ -90,5 +90,8 @@
   "reminderHint": "ممكن التذكير يتأخر حسب إعدادات الجهاز.",
   "reminderUnsupported": "التذكيرات متاحة على أندرويد و iOS.",
   "reminderFuture": "اختار وقت تذكير في المستقبل.",
-  "reminderFailed": "المهمة اتحفظت لكن التذكير ما اتحدثش. راجع صلاحيات الإشعارات."
+  "reminderFailed": "المهمة اتحفظت لكن التذكير ما اتحدثش. راجع صلاحيات الإشعارات.",
+  "completeTask": "إكمال {title}",
+  "reopenTask": "إعادة فتح {title}",
+  "taskActions": "خيارات {title}"
 }

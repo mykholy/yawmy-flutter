@@ -25,6 +25,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/branding/yawmy-mark.png
     - assets/fonts/Alexandria-OFL.txt
     - assets/fonts/Manrope-OFL.txt
   fonts:
