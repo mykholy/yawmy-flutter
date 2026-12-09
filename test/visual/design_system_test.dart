@@ -9,24 +9,27 @@ void main() {
     YawmyTheme.englishLight,
     YawmyTheme.englishDark,
   ]) {
-    test('design tokens for ${theme.brightness} ${theme.textTheme.bodyMedium?.fontFamily}', () {
-      final scheme = theme.colorScheme;
-      expect(
-        theme.filledButtonTheme.style!.minimumSize!.resolve({})!.height,
-        greaterThanOrEqualTo(48),
-      );
-      final foreground = scheme.onPrimary.computeLuminance();
-      final background = scheme.primary.computeLuminance();
-      final contrast =
-          foreground > background
-              ? (foreground + 0.05) / (background + 0.05)
-              : (background + 0.05) / (foreground + 0.05);
-      expect(contrast, greaterThanOrEqualTo(4.5));
-      expect(
-        theme.inputDecorationTheme.errorBorder!.borderSide.color,
-        scheme.error,
-      );
-      expect(theme.snackBarTheme.behavior, SnackBarBehavior.floating);
-    });
+    test(
+      'design tokens for ${theme.brightness} ${theme.textTheme.bodyMedium?.fontFamily}',
+      () {
+        final scheme = theme.colorScheme;
+        expect(
+          theme.filledButtonTheme.style!.minimumSize!.resolve({})!.height,
+          greaterThanOrEqualTo(48),
+        );
+        final foreground = scheme.onPrimary.computeLuminance();
+        final background = scheme.primary.computeLuminance();
+        final contrast =
+            foreground > background
+                ? (foreground + 0.05) / (background + 0.05)
+                : (background + 0.05) / (foreground + 0.05);
+        expect(contrast, greaterThanOrEqualTo(4.5));
+        expect(
+          theme.inputDecorationTheme.errorBorder!.borderSide.color,
+          scheme.error,
+        );
+        expect(theme.snackBarTheme.behavior, SnackBarBehavior.floating);
+      },
+    );
   }
 }

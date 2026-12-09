@@ -78,9 +78,7 @@ abstract final class YawmyTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         side: BorderSide(color: scheme.outlineVariant),
         selectedColor: scheme.secondaryContainer,
         labelStyle: TextStyle(color: scheme.onSurface),
