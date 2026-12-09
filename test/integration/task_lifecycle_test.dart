@@ -14,7 +14,7 @@ import '../focus/focus_history_test.dart' show MemoryFocusHistory;
 
 void main() {
   testWidgets(
-    'Arabic user creates, completes and restores a task across app restart',
+    'Arabic user creates, completes, edits, deletes and restores a task',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -70,6 +70,49 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(tester.widget<Checkbox>(checkbox).value, isTrue);
+      Future<void> action(String value) async {
+        final menu = find.byType(PopupMenuButton<String>);
+        await tester.ensureVisible(menu);
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byWidgetPredicate(
+            (widget) => widget is PopupMenuItem<String> && widget.value == value,
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      final id = tasks.tasks.single.id;
+      await action('edit');
+      await tester.enterText(find.byType(EditableText), 'مراجعة نهائية');
+      await tester.ensureVisible(find.text('احفظ المهمة'));
+      await tester.tap(find.text('احفظ المهمة'));
+      await tester.pumpAndSettle();
+      expect(tasks.tasks.single.title, 'مراجعة نهائية');
+      expect(tasks.tasks.single.id, id);
+      expect(tasks.tasks.single.isCompleted, isTrue);
+      await tester.scrollUntilVisible(
+        find.text('مراجعة نهائية'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      tasks.fail = true;
+      await action('delete');
+      expect(tasks.tasks.single.id, id);
+      expect(find.text("حصلت مشكلة في الحفظ، جرب تاني"), findsOneWidget);
+      ScaffoldMessenger.of(
+        tester.element(find.byType(Scaffold).last),
+      ).hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+      tasks.fail = false;
+      await action('delete');
+      expect(tasks.tasks, isEmpty);
+      await tester.tap(find.text("تراجع"));
+      await tester.pumpAndSettle();
+      expect(tasks.tasks.single.id, id);
+      expect(tasks.tasks.single.title, 'مراجعة نهائية');
+      expect(tasks.tasks.single.isCompleted, isTrue);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
