@@ -220,9 +220,11 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                         alignment: Alignment.center,
                         children: [
                           const Positioned.fill(
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                painter: OrganicCurvesPainter(variant: 1),
+                            child: ClipOval(
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: OrganicCurvesPainter(variant: 1),
+                                ),
                               ),
                             ),
                           ),
