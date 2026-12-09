@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/status_panel.dart';
 import '../../../core/widgets/loading_skeleton.dart';
 import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,11 +35,13 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             loading:
                 () => const LoadingSkeleton(layout: SkeletonLayout.insights),
             error:
-                (_, __) => Center(
-                  child: TextButton(
-                    onPressed: () => ref.invalidate(tasksProvider),
-                    child: Text(context.yawmy.retry),
-                  ),
+                (_, __) => StatusPanel(
+                  icon: Icons.cloud_off_outlined,
+                  title: context.yawmy.loadTasksError,
+                  description: context.yawmy.loadDataHint,
+                  actionLabel: context.yawmy.retry,
+                  onAction: () => ref.invalidate(tasksProvider),
+                  isError: true,
                 ),
             data: (tasks) {
               final insights = WeeklyInsights(
@@ -267,11 +270,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ),
                   const SizedBox(height: 16),
                   if (matches.isEmpty)
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(context.yawmy.noResults),
-                      ),
+                    StatusPanel(
+                      icon: Icons.search_off_rounded,
+                      title: context.yawmy.noResults,
+                      description: context.yawmy.emptySearchHint,
                     ),
                   for (final task in matches)
                     Card(

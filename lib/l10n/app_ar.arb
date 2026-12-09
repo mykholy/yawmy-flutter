@@ -93,5 +93,8 @@
   "reminderFailed": "المهمة اتحفظت لكن التذكير ما اتحدثش. راجع صلاحيات الإشعارات.",
   "completeTask": "إكمال {title}",
   "reopenTask": "إعادة فتح {title}",
-  "taskActions": "خيارات {title}"
+  "taskActions": "خيارات {title}",
+  "loadDataError": "معرفناش نحمّل بياناتك",
+  "loadDataHint": "بياناتك المحفوظة ما اتمسحتش. جرّب التحميل تاني.",
+  "emptySearchHint": "جرّب كلمة بحث تانية أو غيّر الفلاتر."
 }
