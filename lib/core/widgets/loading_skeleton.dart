@@ -22,8 +22,8 @@ class _LoadingSkeletonState extends State<LoadingSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final animate = TickerMode.of(context) &&
-        !MediaQuery.disableAnimationsOf(context);
+    final animate =
+        TickerMode.of(context) && !MediaQuery.disableAnimationsOf(context);
     if (animate && !_controller.isAnimating) {
       _controller.repeat();
     } else if (!animate) {
@@ -74,26 +74,32 @@ class _LoadingSkeletonState extends State<LoadingSkeleton>
     return Semantics(
       container: true,
       liveRegion: true,
-      label: Localizations.localeOf(context).languageCode == 'ar' ? 'جارٍ التحميل' : 'Loading',
+      label:
+          Localizations.localeOf(context).languageCode == 'ar'
+              ? 'جارٍ التحميل'
+              : 'Loading',
       child: ExcludeSemantics(
         child: RepaintBoundary(
           child: AnimatedBuilder(
             animation: _controller,
             child: content,
             builder: (context, child) {
-              if (MediaQuery.disableAnimationsOf(context) || !TickerMode.of(context)) return child!;
+              if (MediaQuery.disableAnimationsOf(context) ||
+                  !TickerMode.of(context))
+                return child!;
               final shift = -2 + 4 * _controller.value;
               return ShaderMask(
                 blendMode: BlendMode.srcATop,
-                shaderCallback: (bounds) => LinearGradient(
-                  begin: Alignment(shift - 1, 0),
-                  end: Alignment(shift + 1, 0),
-                  colors: [
-                    Colors.transparent,
-                    scheme.onSurface.withValues(alpha: 0.07),
-                    Colors.transparent,
-                  ],
-                ).createShader(bounds),
+                shaderCallback:
+                    (bounds) => LinearGradient(
+                      begin: Alignment(shift - 1, 0),
+                      end: Alignment(shift + 1, 0),
+                      colors: [
+                        Colors.transparent,
+                        scheme.onSurface.withValues(alpha: 0.07),
+                        Colors.transparent,
+                      ],
+                    ).createShader(bounds),
                 child: child,
               );
             },

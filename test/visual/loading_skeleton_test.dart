@@ -8,10 +8,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
-          child: child!,
-        ),
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
         home: const Scaffold(
           body: LoadingSkeleton(layout: SkeletonLayout.dashboard),
         ),
@@ -26,9 +27,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: LoadingSkeleton(layout: SkeletonLayout.insights),
-        ),
+        home: Scaffold(body: LoadingSkeleton(layout: SkeletonLayout.insights)),
       ),
     );
     await tester.pump(const Duration(milliseconds: 250));

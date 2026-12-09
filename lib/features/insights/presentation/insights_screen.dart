@@ -31,7 +31,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: state.when(
-            loading: () => const LoadingSkeleton(layout: SkeletonLayout.insights),
+            loading:
+                () => const LoadingSkeleton(layout: SkeletonLayout.insights),
             error:
                 (_, __) => Center(
                   child: TextButton(

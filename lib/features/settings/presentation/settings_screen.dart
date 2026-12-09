@@ -16,7 +16,8 @@ class SettingsScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: state.when(
-            loading: () => const LoadingSkeleton(layout: SkeletonLayout.settings),
+            loading:
+                () => const LoadingSkeleton(layout: SkeletonLayout.settings),
             error:
                 (_, __) => Center(
                   child: TextButton(

@@ -118,7 +118,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: state.when(
-              loading: () => const LoadingSkeleton(layout: SkeletonLayout.dashboard),
+              loading:
+                  () => const LoadingSkeleton(layout: SkeletonLayout.dashboard),
               error:
                   (_, __) => Center(
                     child: Column(
