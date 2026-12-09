@@ -90,7 +90,6 @@ abstract final class YawmyTheme {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-        materialTapTargetSize: MaterialTapTargetSize.padded,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
