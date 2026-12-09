@@ -145,5 +145,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "loadDataError": "Could not load your data",
+  "loadDataHint": "Your saved data has not been deleted. Try loading it again.",
+  "emptySearchHint": "Try another search or change your filters."
 }
