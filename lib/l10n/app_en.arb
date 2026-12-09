@@ -147,7 +147,7 @@
     }
   },
   "loadDataError": "Could not load your data",
-  "loadDataHint": "Your saved data has not been deleted. Try loading it again.",
+  "loadDataHint": "Try loading again. If the problem continues, reopen the app.",
   "emptySearchHint": "Try another search or change your filters.",
   "taskNameTooLong": "Use at most 120 characters.",
   "savingTask": "Saving task…",
