@@ -60,20 +60,26 @@ class OrganicCurvesPainter extends CustomPainter {
     final h = size.height;
     if (w <= 0 || h <= 0) return;
     final fill = Paint()..color = YawmyTheme.lime.withValues(alpha: 0.08);
-    final path = Path()
-      ..moveTo(0, h * 0.72)
-      ..cubicTo(w * 0.3, h * 0.35, w * 0.57, h * 0.98, w, h * 0.45)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
+    final path =
+        Path()
+          ..moveTo(0, h * 0.72)
+          ..cubicTo(w * 0.3, h * 0.35, w * 0.57, h * 0.98, w, h * 0.45)
+          ..lineTo(w, h)
+          ..lineTo(0, h)
+          ..close();
     canvas.drawPath(path, fill);
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..color = YawmyTheme.lime.withValues(alpha: 0.20);
+    final stroke =
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = YawmyTheme.lime.withValues(alpha: 0.20);
     for (var i = 0; i < 3; i++) {
       final radius = w * (0.32 + i * 0.12);
-      canvas.drawCircle(Offset(w * (0.70 - variant * 0.08), h * 0.25), radius, stroke);
+      canvas.drawCircle(
+        Offset(w * (0.70 - variant * 0.08), h * 0.25),
+        radius,
+        stroke,
+      );
     }
     canvas.drawCircle(
       Offset(w * 0.18, h * 0.25),
