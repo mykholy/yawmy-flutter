@@ -72,9 +72,10 @@ class _TaskEditorState extends State<TaskEditor> {
     _title = TextEditingController(text: widget.task?.title ?? '');
     _priority = widget.task?.priority ?? TaskPriority.normal;
     final category = widget.task?.category;
-    _category = const ['personal', 'work', 'study', 'health'].contains(category)
-        ? category!
-        : 'personal';
+    _category =
+        const ['personal', 'work', 'study', 'health'].contains(category)
+            ? category!
+            : 'personal';
     _date = widget.task?.dueDate ?? widget.date;
     _repeat = widget.task?.repeat;
     final reminder = widget.task?.reminderAt;
@@ -227,23 +228,57 @@ class _TaskEditorState extends State<TaskEditor> {
                 label: context.yawmy.category,
                 value: _category,
                 choices: [
-                  ('personal', context.yawmy.categoryPersonal, Icons.person_outline_rounded),
-                  ('work', context.yawmy.categoryWork, Icons.work_outline_rounded),
-                  ('study', context.yawmy.categoryStudy, Icons.menu_book_rounded),
-                  ('health', context.yawmy.categoryHealth, Icons.favorite_border_rounded),
+                  (
+                    'personal',
+                    context.yawmy.categoryPersonal,
+                    Icons.person_outline_rounded,
+                  ),
+                  (
+                    'work',
+                    context.yawmy.categoryWork,
+                    Icons.work_outline_rounded,
+                  ),
+                  (
+                    'study',
+                    context.yawmy.categoryStudy,
+                    Icons.menu_book_rounded,
+                  ),
+                  (
+                    'health',
+                    context.yawmy.categoryHealth,
+                    Icons.favorite_border_rounded,
+                  ),
                 ],
-                onChanged: _saving ? null : (value) => setState(() => _category = value),
+                onChanged:
+                    _saving
+                        ? null
+                        : (value) => setState(() => _category = value),
               ),
               const SizedBox(height: 16),
               _TaskChoiceGroup<TaskPriority>(
                 label: context.yawmy.priority,
                 value: _priority,
                 choices: [
-                  (TaskPriority.low, context.yawmy.priorityLow, Icons.keyboard_arrow_down_rounded),
-                  (TaskPriority.normal, context.yawmy.priorityNormal, Icons.horizontal_rule_rounded),
-                  (TaskPriority.high, context.yawmy.priorityHigh, Icons.priority_high_rounded),
+                  (
+                    TaskPriority.low,
+                    context.yawmy.priorityLow,
+                    Icons.keyboard_arrow_down_rounded,
+                  ),
+                  (
+                    TaskPriority.normal,
+                    context.yawmy.priorityNormal,
+                    Icons.horizontal_rule_rounded,
+                  ),
+                  (
+                    TaskPriority.high,
+                    context.yawmy.priorityHigh,
+                    Icons.priority_high_rounded,
+                  ),
                 ],
-                onChanged: _saving ? null : (value) => setState(() => _priority = value),
+                onChanged:
+                    _saving
+                        ? null
+                        : (value) => setState(() => _priority = value),
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -429,7 +464,12 @@ class _TaskChoiceGroup<T> extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            label,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -442,9 +482,12 @@ class _TaskChoiceGroup<T> extends StatelessWidget {
                   avatar: Icon(icon, size: 18),
                   showCheckmark: true,
                   selectedColor: scheme.secondaryContainer,
-                  onSelected: onChanged == null ? null : (selected) {
-                    if (selected) onChanged!(item);
-                  },
+                  onSelected:
+                      onChanged == null
+                          ? null
+                          : (selected) {
+                            if (selected) onChanged!(item);
+                          },
                 ),
             ],
           ),

@@ -61,10 +61,14 @@ void main() {
       expect(attempts, 0);
       await tester.ensureVisible(find.byType(TextFormField));
       await tester.enterText(find.byType(TextFormField), '  Read  ');
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, copy.categoryWork));
+      await tester.ensureVisible(
+        find.widgetWithText(ChoiceChip, copy.categoryWork),
+      );
       await tester.tap(find.widgetWithText(ChoiceChip, copy.categoryWork));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, copy.priorityHigh));
+      await tester.ensureVisible(
+        find.widgetWithText(ChoiceChip, copy.priorityHigh),
+      );
       await tester.tap(find.widgetWithText(ChoiceChip, copy.priorityHigh));
       await tester.pumpAndSettle();
       await submit();
