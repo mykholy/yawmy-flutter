@@ -42,41 +42,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _editor(DateTime date, [Task? task]) async {
-    final draft = await showModalBottomSheet<TaskDraft>(
+    if (_busy) return;
+    final controller = ref.read(tasksProvider.notifier);
+    final saved = await showModalBottomSheet<TaskDraft>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => TaskEditor(date: date, task: task),
+      isDismissible: false,
+      enableDrag: false,
+      builder: (_) => TaskEditor(
+        date: date,
+        task: task,
+        onSave: (draft) => task == null
+            ? controller.add(draft.title, priority: draft.priority,
+                category: draft.category, dueDate: draft.date,
+                repeat: draft.repeat, reminderAt: draft.reminderAt)
+            : controller.edit(Task(id: task.id, title: draft.title,
+                createdAt: task.createdAt, completedAt: task.completedAt,
+                priority: draft.priority, category: draft.category,
+                dueDate: draft.date, repeat: draft.repeat,
+                seriesId: task.seriesId, reminderAt: draft.reminderAt)),
+      ),
     );
-    if (draft == null || !mounted) return;
-    final controller = ref.read(tasksProvider.notifier);
-    await _perform(
-      () =>
-          task == null
-              ? controller.add(
-                draft.title,
-                priority: draft.priority,
-                category: draft.category,
-                dueDate: draft.date,
-                repeat: draft.repeat,
-                reminderAt: draft.reminderAt,
-              )
-              : controller.edit(
-                Task(
-                  id: task.id,
-                  title: draft.title,
-                  createdAt: task.createdAt,
-                  completedAt: task.completedAt,
-                  priority: draft.priority,
-                  category: draft.category,
-                  dueDate: draft.date,
-                  repeat: draft.repeat,
-                  seriesId: task.seriesId,
-                  reminderAt: draft.reminderAt,
-                ),
-              ),
-    );
+    if (saved != null && mounted && ref.read(reminderWarningProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.yawmy.reminderFailed)),
+      );
+    }
   }
 
   @override

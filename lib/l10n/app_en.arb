@@ -145,5 +145,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "taskNameTooLong": "Use at most 120 characters.",
+  "savingTask": "Saving task…",
+  "taskDraftSaveFailed": "Could not save your task. Your changes are still here. Try again."
 }

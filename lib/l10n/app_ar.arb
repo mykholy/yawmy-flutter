@@ -93,5 +93,8 @@
   "reminderFailed": "المهمة اتحفظت لكن التذكير ما اتحدثش. راجع صلاحيات الإشعارات.",
   "completeTask": "إكمال {title}",
   "reopenTask": "إعادة فتح {title}",
-  "taskActions": "خيارات {title}"
+  "taskActions": "خيارات {title}",
+  "taskNameTooLong": "اكتب اسم المهمة في ١٢٠ حرف أو أقل.",
+  "savingTask": "جاري حفظ المهمة…",
+  "taskDraftSaveFailed": "معرفناش نحفظ المهمة. بياناتك لسه موجودة، حاول تاني."
 }
