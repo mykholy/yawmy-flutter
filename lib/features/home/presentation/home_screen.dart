@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/widgets/loading_skeleton.dart';
+import '../../../core/widgets/status_panel.dart';
 import '../../../l10n/yawmy_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/yawmy_theme.dart';
@@ -132,15 +133,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   () => const LoadingSkeleton(layout: SkeletonLayout.dashboard),
               error:
                   (_, __) => Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(context.yawmy.loadTasksError),
-                        TextButton(
-                          onPressed: () => ref.invalidate(tasksProvider),
-                          child: Text(context.yawmy.retry),
-                        ),
-                      ],
+                    child: SingleChildScrollView(
+                      child: StatusPanel(
+                        icon: Icons.cloud_off_outlined,
+                        title: context.yawmy.loadTasksError,
+                        description: context.yawmy.loadDataHint,
+                        actionLabel: context.yawmy.retry,
+                        onAction: () => ref.invalidate(tasksProvider),
+                        isError: true,
+                      ),
                     ),
                   ),
               data: (tasks) {
