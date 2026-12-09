@@ -1,0 +1,40 @@
+name: Web startup benchmark
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: startup-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+      - run: bash scripts/bootstrap.sh
+      - run: flutter build web --release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Measure startup and bundle size
+        run: |
+          python3 -m http.server 8765 --directory build/web >/tmp/yawmy-benchmark-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node scripts/benchmark-startup.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yawmy-web-performance
+          path: performance-report.json
+          if-no-files-found: error
