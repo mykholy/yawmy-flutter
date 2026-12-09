@@ -20,6 +20,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _showCompleted = true;
   bool _busy = false;
 
+  @override
+  void initState() {
+    super.initState();
+    if (const bool.fromEnvironment('YAWMY_VISUAL_PREVIEW') &&
+        const ['editor', 'validation'].contains(
+          Uri.base.queryParameters['previewTab'],
+        )) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        try {
+          await ref.read(tasksProvider.future);
+          if (mounted) await _editor(ref.read(clockProvider)());
+        } catch (_) {
+          // The normal error state remains visible if task loading fails.
+        }
+      });
+    }
+  }
+
   Future<void> _perform(Future<void> Function() action) async {
     if (_busy) return;
     setState(() => _busy = true);

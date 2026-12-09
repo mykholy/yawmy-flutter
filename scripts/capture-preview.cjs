@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({headless: true});
   try {
     const now = new Date().toISOString();
-    const screens = ['home', 'focus', 'insights', 'settings'];
+    const screens = ['home', 'focus', 'insights', 'settings', 'editor', 'validation', 'onboarding'];
     for (const language of ['arabic', 'english']) {
       const titles = language === 'arabic'
         ? ['مراجعة المشروع', 'قراءة ١٠ صفحات', 'التمرين في الجيم']
@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
             await context.addInitScript(({tasks, language}) => {
               for (const key of ['flutter.yawmy.tasks.v1', 'yawmy.tasks.v1'])
                 localStorage.setItem(key, JSON.stringify(JSON.stringify(tasks)));
-              const prefs = JSON.stringify(JSON.stringify({language, appearance:'system', onboardingComplete:true}));
+              const prefs = JSON.stringify(JSON.stringify({language, appearance:'system', onboardingComplete: new URLSearchParams(location.search).get('previewTab') !== 'onboarding'}));
               for (const key of ['flutter.yawmy.preferences.v1', 'yawmy.preferences.v1'])
                 localStorage.setItem(key, prefs);
             }, {tasks, language});
@@ -36,7 +36,7 @@ const assert = require('node:assert/strict');
               await page.goto('http://127.0.0.1:8765/?previewTab=' + screen, {waitUntil:'domcontentloaded'});
               await page.locator('flt-glass-pane').waitFor({state:'attached', timeout:90000});
               await page.waitForFunction(() => document.querySelector('flt-glass-pane')?.shadowRoot?.querySelector('flt-scene-host, canvas') || document.querySelector('flt-scene-host, canvas'), undefined, {timeout:90000});
-              await page.waitForTimeout(3000);
+              await page.waitForTimeout(3500);
               await page.screenshot({path:'screenshots/' + screen + '-' + prefix + '.png'});
             }
             assert.deepEqual(errors, [], 'Flutter web must not throw browser errors');
@@ -46,7 +46,7 @@ const assert = require('node:assert/strict');
         }
       }
     }
-    assert.equal((await fs.readdir('screenshots')).filter(name => name.endsWith('.png')).length, 32);
+    assert.equal((await fs.readdir('screenshots')).filter(name => name.endsWith('.png')).length, 56);
   } finally {
     await browser.close();
   }
