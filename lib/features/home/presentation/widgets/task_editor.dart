@@ -77,6 +77,12 @@ class _TaskEditorState extends State<TaskEditor> {
     final reminder = widget.task?.reminderAt;
     _reminderTime =
         reminder == null ? null : TimeOfDay.fromDateTime(reminder.toLocal());
+    if (const bool.fromEnvironment('YAWMY_VISUAL_PREVIEW') &&
+        Uri.base.queryParameters['previewTab'] == 'validation') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _submit();
+      });
+    }
   }
 
   @override
